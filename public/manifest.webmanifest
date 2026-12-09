@@ -1,0 +1,9 @@
+{
+  "name": "Santa Helper",
+  "short_name": "Santa Helper",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e8ebe6",
+  "theme_color": "#163300",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

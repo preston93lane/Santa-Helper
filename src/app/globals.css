@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+/* Wise-inspired palette (from getdesign.md), tuned for Santa Helper */
+@theme {
+  --color-lime: #9fe870;
+  --color-lime-soft: #cdffad;
+  --color-lime-mid: #c5edab;
+  --color-lime-pale: #e2f6d5;
+  --color-ink: #0e0f0c;
+  --color-forest: #163300;
+  --color-forest-2: #2d4d18;
+  --color-body: #454745;
+  --color-mute: #6b6d6a;
+  --color-sage: #e8ebe6;
+  --color-line: #d5dbd2;
+  --color-delivery: #8a4d00;
+  --color-delivery-bg: #fff1d6;
+  --color-wrap: #0b5d8f;
+  --color-wrap-bg: #ddf3ff;
+  --color-tree: #054d28;
+  --color-tree-bg: #e2f6d5;
+  --color-danger: #a72027;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --radius-card: 24px;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-sage);
+  color: var(--color-ink);
+  font-feature-settings: "calt";
+}
+
+.display {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+}
+
+.field {
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid var(--color-ink);
+  background: #fff;
+  padding: 0 14px;
+  font-size: 16px;
+  color: var(--color-ink);
+}
+textarea.field {
+  height: auto;
+  min-height: 88px;
+  padding: 12px 14px;
+}
+.field:focus-visible,
+.btn:focus-visible,
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #38c8ff;
+  outline-offset: 2px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn-primary {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+.btn-primary:hover {
+  background: var(--color-lime-soft);
+}
+.btn-secondary {
+  background: var(--color-sage);
+  color: var(--color-ink);
+}
+.btn-secondary:hover {
+  background: #dde2da;
+}
+.btn-dark {
+  background: var(--color-ink);
+  color: var(--color-lime);
+}
+.btn-outline {
+  background: #fff;
+  color: var(--color-ink);
+  border: 1px solid var(--color-ink);
+}
+.btn-sm {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.card {
+  background: #fff;
+  border-radius: var(--radius-card);
+}
+.label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-body);
+}
