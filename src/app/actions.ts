@@ -308,3 +308,75 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/login");
 }
+
+// ---------- imports ----------
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+export async function importPeople(people: { name: string; phone: string | null; birthday: string | null; anniversary: string | null }[]) {
+  const { supabase, userId } = await db();
+  const { count } = await supabase.from("recipients").select("id", { count: "exact", head: true });
+  const rows = people
+    .slice(0, 300)
+    .map((p, i) => ({
+      owner_id: userId,
+      name: String(p.name ?? "").trim().slice(0, 80),
+      phone: p.phone ? String(p.phone).slice(0, 30) : null,
+      birthday: p.birthday && ISO.test(p.birthday) ? p.birthday : null,
+      anniversary: p.anniversary && ISO.test(p.anniversary) ? p.anniversary : null,
+      color: COLORS[((count ?? 0) + i) % COLORS.length],
+    }))
+    .filter((r) => r.name);
+  if (!rows.length) return { added: 0 };
+  const { error } = await supabase.from("recipients").insert(rows);
+  if (error) throw new Error(error.message);
+  done("/", "/occasions");
+  return { added: rows.length };
+}
+
+export async function importIdeas(
+  groups: { recipientId: string | null; newName: string | null; items: { title: string; url: string | null; notes: string | null; price: number | null }[] }[],
+) {
+  const { supabase, userId } = await db();
+  let added = 0;
+  let people = 0;
+  const { count } = await supabase.from("recipients").select("id", { count: "exact", head: true });
+  for (const g of groups.slice(0, 100)) {
+    let rid = g.recipientId;
+    if (!rid && g.newName?.trim()) {
+      const { data, error } = await supabase
+        .from("recipients")
+        .insert({ owner_id: userId, name: g.newName.trim().slice(0, 80), color: COLORS[((count ?? 0) + people) % COLORS.length] })
+        .select("id")
+        .single();
+      if (error) throw new Error(error.message);
+      rid = data.id;
+      people++;
+    }
+    if (!rid) continue;
+    const rows = g.items
+      .slice(0, 300)
+      .map((it) => {
+        let link: string | null = null;
+        try {
+          link = it.url && /^https?:\/\//i.test(it.url) ? new URL(it.url).toString().slice(0, 2000) : null;
+        } catch {}
+        const price = typeof it.price === "number" && Number.isFinite(it.price) && it.price >= 0 ? Math.round(it.price * 100) / 100 : null;
+        return {
+          recipient_id: rid,
+          title: String(it.title ?? "").trim().slice(0, 200),
+          url: link,
+          notes: it.notes ? String(it.notes).slice(0, 1000) : null,
+          price,
+          status: "idea" as const,
+          occasion_date: null, // ideas float across occasions until bought
+        };
+      })
+      .filter((r) => r.title);
+    if (!rows.length) continue;
+    const { error } = await supabase.from("gifts").insert(rows);
+    if (error) throw new Error(error.message);
+    added += rows.length;
+  }
+  done("/", "/gifts", "/occasions");
+  return { added, people };
+}

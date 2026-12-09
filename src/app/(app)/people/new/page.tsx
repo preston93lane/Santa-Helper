@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PageHeader } from "@/components/bits";
 import { PersonFields } from "@/components/PersonFields";
 import { addPerson } from "@/app/actions";
@@ -6,6 +7,16 @@ export default function NewPerson() {
   return (
     <main>
       <PageHeader title="Add person" back="/" />
+      <div className="mx-4 mb-3 grid grid-cols-2 gap-2">
+        <Link href="/people/import" className="card flex flex-col gap-0.5 p-4 hover:ring-2 hover:ring-lime">
+          <span className="font-semibold">From contacts</span>
+          <span className="text-xs text-body">Names and birthdays from a .vcf file</span>
+        </Link>
+        <Link href="/people/import-notes" className="card flex flex-col gap-0.5 p-4 hover:ring-2 hover:ring-lime">
+          <span className="font-semibold">From notes</span>
+          <span className="text-xs text-body">Gift ideas from Notes, Obsidian or text</span>
+        </Link>
+      </div>
       <form action={addPerson} className="card mx-4 flex flex-col gap-3 p-5">
         <PersonFields />
         <button className="btn btn-primary mt-2">Add person</button>

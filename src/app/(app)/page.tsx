@@ -9,7 +9,7 @@ import { daysLabel, formatDate, giftInOccasion } from "@/lib/occasions";
 
 export default async function PeoplePage({ searchParams }: PageProps<"/">) {
   const data = await loadAppData();
-  const { o } = await searchParams;
+  const { o, imported, imported_ideas } = await searchParams;
   const occ = pickOccasion(data, o);
   const inOcc = data.gifts.filter((g) => giftInOccasion(g, occ));
   const people =
@@ -60,6 +60,11 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
         )}
       </section>
 
+      {(imported || imported_ideas) && (
+        <p role="status" className="mx-4 mt-4 rounded-2xl bg-lime-pale px-4 py-3 text-sm font-semibold text-forest">
+          {imported ? `Added ${imported} ${imported === "1" ? "person" : "people"} from your contacts.` : `Imported ${imported_ideas} gift idea${imported_ideas === "1" ? "" : "s"}.`}
+        </p>
+      )}
       <div className="grid grid-cols-3 gap-2 px-4 pt-4">
         {[
           { n: count("needs_delivery"), label: "Needs delivery", c: "text-delivery", s: "needs_delivery" },
@@ -78,9 +83,13 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
           <li className="card p-6 text-center">
             <p className="text-lg font-semibold">Who are you shopping for?</p>
             <p className="mt-1 text-sm text-body">Add the people on your list. You can text each of them a link to add their own ideas.</p>
-            <Link href="/people/new" className="btn btn-primary mt-4">
-              <PlusIcon size={16} /> Add your first person
-            </Link>
+            <div className="mt-4 flex flex-col gap-2">
+              <Link href="/people/new" className="btn btn-primary">
+                <PlusIcon size={16} /> Add your first person
+              </Link>
+              <Link href="/people/import" className="btn btn-secondary">Import from contacts</Link>
+              <Link href="/people/import-notes" className="btn btn-secondary">Import gift ideas from notes</Link>
+            </div>
           </li>
         )}
         {people.map((r) => {
