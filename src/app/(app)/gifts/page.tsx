@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { GiftRow } from "@/components/GiftRow";
-import { loadAppData, pickOccasion } from "@/lib/data";
+import { isOn, loadAppData, pickOccasion } from "@/lib/data";
 import { money } from "@/lib/money";
 import { giftInOccasion } from "@/lib/occasions";
 import { STATUS_LABEL, STATUS_ORDER, STATUS_SHORT } from "@/lib/status";
@@ -19,7 +19,11 @@ export default async function GiftsPage({ searchParams }: PageProps<"/gifts">) {
   const sp = await searchParams;
   const occ = pickOccasion(data, sp.o);
   const filter = STATUS_ORDER.includes(sp.s as GiftStatus) ? (sp.s as GiftStatus) : null;
-  const gifts = data.gifts.filter((g) => giftInOccasion(g, occ) || (g.game_id && g.status !== "given"));
+  const gifts = data.gifts.filter(
+    (g) =>
+      (giftInOccasion(g, occ) && (!g.recipient_id || g.occasion_date || isOn(data, g.recipient_id, occ))) ||
+      (g.game_id && g.status !== "given"),
+  );
   const who = (g: Gift) =>
     g.recipient_id ? data.recipients.find((r) => r.id === g.recipient_id)?.name : data.games.find((x) => x.id === g.game_id)?.name;
   const spend = gifts.filter((g) => g.status !== "idea").reduce((s, g) => s + (g.price ?? 0), 0);

@@ -5,8 +5,8 @@ import { Avatar, Bar, PageHeader } from "@/components/bits";
 import { GiftRow } from "@/components/GiftRow";
 import { InviteButton } from "@/components/InviteButton";
 import { TextButton } from "@/components/TextButton";
-import { removeCoPlanner, saveRecipientBudget } from "@/app/actions";
-import { loadAppData, spentBy } from "@/lib/data";
+import { removeCoPlanner, saveRecipientBudget, setOnOccasion } from "@/app/actions";
+import { hasGuestList, isOn, loadAppData, spentBy } from "@/lib/data";
 import { money } from "@/lib/money";
 import { formatDate, giftInOccasion } from "@/lib/occasions";
 
@@ -17,7 +17,10 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
   const r = data.recipients.find((x) => x.id === id);
   if (!r) notFound();
 
-  const personOccasions = data.occasions.filter((o) => o.kind !== "game" && (!o.recipientId || o.recipientId === r.id));
+  const listOccasions = data.occasions.filter((o) => hasGuestList(o));
+  const onOccasions = data.occasions.filter((o) => isOn(data, r.id, o));
+  // occasions this person is on, plus the one you came from so its gifts still show
+  const personOccasions = data.occasions.filter((o) => onOccasions.includes(o) || o.key === sp.o || (o.kind === "christmas" && !onOccasions.length));
   const occ = personOccasions.find((o) => o.key === sp.o) ?? personOccasions[0];
   const q = `?o=${encodeURIComponent(occ.key)}`;
   const back = `/people/${r.id}${q}`;
@@ -68,6 +71,30 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
         <p className="-mt-1 text-xs text-body">
           They get a private link to add links or notes. No sign-in needed, and they never see what you’ve bought.
         </p>
+      </section>
+
+      <section className="card mx-4 mt-3 flex flex-col gap-2 p-4" aria-label="Occasion lists">
+        <h2 className="font-semibold">Shopping for {r.name} for</h2>
+        <ul className="flex flex-col gap-2">
+          {listOccasions.map((o) => {
+            const on = isOn(data, r.id, o);
+            return (
+              <li key={o.key} className="flex items-center justify-between gap-2 rounded-2xl bg-sage px-3 py-2 text-sm">
+                <span className={on ? "font-semibold" : "text-body"}>
+                  {o.label} · {formatDate(o.date)}
+                </span>
+                <form action={setOnOccasion}>
+                  <input type="hidden" name="recipient_id" value={r.id} />
+                  <input type="hidden" name="label" value={o.label} />
+                  <input type="hidden" name="included" value={on ? "0" : "1"} />
+                  <input type="hidden" name="back" value={back} />
+                  <button className={`btn btn-sm ${on ? "bg-white" : "btn-primary"}`}>{on ? "Remove" : "Add"}</button>
+                </form>
+              </li>
+            );
+          })}
+        </ul>
+        {(r.birthday || r.anniversary) && <p className="text-xs text-body">Their birthday and anniversary are always on.</p>}
       </section>
 
       {data.profile.budget_enabled && (

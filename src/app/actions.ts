@@ -380,3 +380,30 @@ export async function importIdeas(
   done("/", "/gifts", "/occasions");
   return { added, people };
 }
+
+// ---------- who's on an occasion ----------
+/** Saves the whole list for one occasion: everyone in `all`, on the list if in `on` */
+export async function saveOccasionPeople(label: string, all: string[], on: string[]) {
+  const { supabase, userId } = await db();
+  const onSet = new Set(on);
+  const rows = all.slice(0, 2000).map((rid) => ({ user_id: userId, recipient_id: rid, occasion_label: label.slice(0, 120), included: onSet.has(rid) }));
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await supabase.from("occasion_people").upsert(rows.slice(i, i + 500));
+    if (error) return { ok: false, error: error.message };
+  }
+  done("/", "/occasions");
+  return { ok: true };
+}
+
+/** Adds or removes one person from an occasion */
+export async function setOnOccasion(form: FormData) {
+  const { supabase, userId } = await db();
+  const rid = String(form.get("recipient_id"));
+  const label = String(form.get("label")).slice(0, 120);
+  const included = form.get("included") === "1";
+  const { error } = await supabase.from("occasion_people").upsert({ user_id: userId, recipient_id: rid, occasion_label: label, included });
+  if (error) throw new Error(error.message);
+  done("/", "/occasions", `/people/${rid}`);
+  const back = text(form, "back");
+  if (back?.startsWith("/")) redirect(back);
+}

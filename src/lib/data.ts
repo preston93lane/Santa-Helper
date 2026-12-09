@@ -17,6 +17,7 @@ export type AppData = {
   occasions: Occasion[];
   occasionBudgets: Record<string, number>;
   recipientBudgets: Record<string, number>; // `${recipientId}|${occasionKey}` -> max
+  occasionPeople: Record<string, boolean>; // `${recipientId}|${occasionLabel}` -> on the list?
 };
 
 export async function loadAppData(): Promise<AppData> {
@@ -24,7 +25,7 @@ export async function loadAppData(): Promise<AppData> {
   const userId = await currentUserId(supabase);
   if (!userId) throw new Error("Not signed in");
 
-  const [profile, recipients, members, gifts, games, custom, ob, rb] = await Promise.all([
+  const [profile, recipients, members, gifts, games, custom, ob, rb, op] = await Promise.all([
     supabase.from("profiles").select("id, display_name, budget_enabled").eq("id", userId).maybeSingle(),
     supabase.from("recipients").select("*").order("created_at"),
     supabase.from("recipient_members").select("recipient_id, user_id, role"),
@@ -33,6 +34,7 @@ export async function loadAppData(): Promise<AppData> {
     supabase.from("occasions").select("id, name, occasion_date, repeats_yearly"),
     supabase.from("occasion_budgets").select("occasion_key, total"),
     supabase.from("recipient_budgets").select("recipient_id, occasion_key, max_amount"),
+    supabase.from("occasion_people").select("recipient_id, occasion_label, included"),
   ]);
 
   const memberRows = (members.data ?? []) as Member[];
@@ -60,6 +62,8 @@ export async function loadAppData(): Promise<AppData> {
     occasions: upcomingOccasions({ recipients: recipientRows, custom: customRows, games: gameRows }),
     occasionBudgets: Object.fromEntries((ob.data ?? []).map((r) => [r.occasion_key, Number(r.total)])),
     recipientBudgets: Object.fromEntries((rb.data ?? []).map((r) => [`${r.recipient_id}|${r.occasion_key}`, Number(r.max_amount)])),
+    // empty until the occasion_people table exists; then everyone falls back to the defaults
+    occasionPeople: Object.fromEntries((op.data ?? []).map((r) => [`${r.recipient_id}|${r.occasion_label}`, Boolean(r.included)])),
   };
 }
 
@@ -82,3 +86,18 @@ export function spentBy(gifts: Gift[], userId: string) {
     .filter((g) => g.status !== "idea" && (g.purchased_by ?? g.created_by) === userId)
     .reduce((s, g) => s + (g.price ?? 0), 0);
 }
+
+/** Is this person on this occasion's list? Christmas: yes unless removed. Custom: only if added. Birthdays: just them. */
+export function isOn(data: AppData, recipientId: string, occ: Occasion) {
+  if (occ.kind === "birthday" || occ.kind === "anniversary") return occ.recipientId === recipientId;
+  if (occ.kind === "game") return false;
+  const v = data.occasionPeople[`${recipientId}|${occ.label}`];
+  return v ?? occ.kind === "christmas";
+}
+
+export function peopleOn(data: AppData, occ: Occasion) {
+  return data.recipients.filter((r) => isOn(data, r.id, occ));
+}
+
+/** Can people be added to or removed from this occasion? */
+export const hasGuestList = (occ: Occasion) => occ.kind === "christmas" || occ.kind === "custom";

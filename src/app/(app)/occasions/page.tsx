@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Bar, Steps, StatusPill } from "@/components/bits";
 import { PlusIcon } from "@/components/icons";
 import { addOccasion } from "@/app/actions";
-import { loadAppData, pickOccasion } from "@/lib/data";
+import { hasGuestList, loadAppData, peopleOn, pickOccasion } from "@/lib/data";
 import { money } from "@/lib/money";
 import { daysLabel, formatDate, giftInOccasion } from "@/lib/occasions";
 import { stepOf } from "@/lib/status";
@@ -26,7 +26,7 @@ export default async function OccasionsPage({ searchParams }: PageProps<"/occasi
     const g = data.games.find((x) => x.id === occ.gameId);
     if (g) rows.push({ key: g.id, who: g.drawn_name ? `${g.name}: ${g.drawn_name}` : g.name, href: `/games/${g.id}`, gifts: data.gifts.filter((x) => x.game_id === g.id) });
   } else {
-    const people = occ.recipientId ? data.recipients.filter((r) => r.id === occ.recipientId) : data.recipients;
+    const people = peopleOn(data, occ);
     for (const r of people)
       rows.push({ key: r.id, who: r.name, href: `/people/${r.id}${q}`, gifts: data.gifts.filter((x) => x.recipient_id === r.id && giftInOccasion(x, occ)) });
     if (occ.kind === "christmas")
@@ -68,6 +68,11 @@ export default async function OccasionsPage({ searchParams }: PageProps<"/occasi
         <div className="px-1">
           <h2 className="text-2xl font-semibold tracking-tight">{occ.label} checklist</h2>
           <p className="text-xs text-body">Idea · Bought · Arrived · Wrapped · Under the tree</p>
+          {hasGuestList(occ) && (
+            <Link href={`/occasions/people${q}&back=${encodeURIComponent(`/occasions${q}`)}`} className="btn btn-sm mt-2 bg-white">
+              Add or remove people
+            </Link>
+          )}
         </div>
         <ul className="mt-3 flex flex-col gap-2">
           {rows.length === 0 && (
