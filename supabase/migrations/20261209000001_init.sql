@@ -145,7 +145,7 @@ create trigger on_recipient_created after insert on public.recipients
   for each row execute function public.handle_new_recipient();
 
 create or replace function public.touch_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = public as $$
 begin new.updated_at = now(); return new; end $$;
 create trigger gifts_touch before update on public.gifts
   for each row execute function public.touch_updated_at();
@@ -282,5 +282,9 @@ grant execute on function public.wishlist_for_token(text) to anon, authenticated
 grant execute on function public.add_wish(text, text, text, text) to anon, authenticated;
 grant execute on function public.remove_wish(text, uuid) to anon, authenticated;
 grant execute on function public.accept_share(text) to authenticated;
-revoke execute on function public.is_recipient_member(uuid) from anon;
-revoke execute on function public.is_game_owner(uuid) from anon;
+revoke execute on function public.is_recipient_member(uuid) from anon, public;
+revoke execute on function public.is_game_owner(uuid) from anon, public;
+grant execute on function public.is_recipient_member(uuid) to authenticated;
+grant execute on function public.is_game_owner(uuid) to authenticated;
+revoke execute on function public.handle_new_user() from anon, authenticated, public;
+revoke execute on function public.handle_new_recipient() from anon, authenticated, public;
