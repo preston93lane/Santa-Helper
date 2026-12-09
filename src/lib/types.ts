@@ -1,0 +1,53 @@
+export type GiftStatus = "idea" | "needs_delivery" | "needs_wrapping" | "under_tree" | "given";
+
+export type Recipient = {
+  id: string;
+  owner_id: string;
+  name: string;
+  phone: string | null;
+  birthday: string | null;
+  anniversary: string | null;
+  color: string | null;
+  created_at: string;
+};
+
+export type Gift = {
+  id: string;
+  recipient_id: string | null;
+  game_id: string | null;
+  occasion_label: string;
+  occasion_date: string | null;
+  title: string;
+  url: string | null;
+  notes: string | null;
+  price: number | null;
+  status: GiftStatus;
+  added_by_recipient: boolean;
+  created_by: string | null;
+  purchased_by: string | null;
+  created_at: string;
+};
+
+export type Game = {
+  id: string;
+  owner_id: string;
+  kind: "secret_santa" | "white_elephant";
+  name: string;
+  event_date: string | null;
+  price_limit: number | null;
+  drawn_name: string | null;
+  notes: string | null;
+};
+
+export type CustomOccasion = {
+  id: string;
+  name: string;
+  occasion_date: string;
+  repeats_yearly: boolean;
+};
+
+export type Profile = {
+  id: string;
+  display_name: string | null;
+  budget_enabled: boolean;
+};

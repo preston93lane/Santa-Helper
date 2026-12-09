@@ -1,0 +1,144 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { AddGiftForm } from "@/components/AddGiftForm";
+import { Avatar, Bar, PageHeader } from "@/components/bits";
+import { GiftRow } from "@/components/GiftRow";
+import { InviteButton } from "@/components/InviteButton";
+import { TextButton } from "@/components/TextButton";
+import { removeCoPlanner, saveRecipientBudget } from "@/app/actions";
+import { loadAppData, spentBy } from "@/lib/data";
+import { money } from "@/lib/money";
+import { formatDate, giftInOccasion } from "@/lib/occasions";
+
+export default async function PersonPage({ params, searchParams }: PageProps<"/people/[id]">) {
+  const { id } = await params;
+  const sp = await searchParams;
+  const data = await loadAppData();
+  const r = data.recipients.find((x) => x.id === id);
+  if (!r) notFound();
+
+  const personOccasions = data.occasions.filter((o) => o.kind !== "game" && (!o.recipientId || o.recipientId === r.id));
+  const occ = personOccasions.find((o) => o.key === sp.o) ?? personOccasions[0];
+  const q = `?o=${encodeURIComponent(occ.key)}`;
+  const back = `/people/${r.id}${q}`;
+  const all = data.gifts.filter((g) => g.recipient_id === r.id);
+  const inOcc = all.filter((g) => giftInOccasion(g, occ));
+  const theirs = inOcc.filter((g) => g.status === "idea" && g.added_by_recipient);
+  const ideas = inOcc.filter((g) => g.status === "idea" && !g.added_by_recipient);
+  const bought = inOcc.filter((g) => g.status !== "idea");
+  const elsewhere = all.filter((g) => !giftInOccasion(g, occ));
+  const owner = r.owner_id === data.userId;
+  const others = data.members.filter((m) => m.recipient_id === r.id && m.user_id !== data.userId);
+  const max = data.recipientBudgets[`${r.id}|${occ.key}`];
+  const mine = spentBy(inOcc, data.userId);
+
+  return (
+    <main>
+      <PageHeader
+        title={r.name}
+        back={`/${q}`}
+        action={
+          <Link href={`/people/${r.id}/edit`} className="btn btn-secondary btn-sm bg-white">
+            Edit
+          </Link>
+        }
+      />
+
+      <section className="card mx-4 flex flex-col gap-3 p-4">
+        <div className="flex items-center gap-3">
+          <Avatar name={r.name} color={r.color} size={52} />
+          <div className="min-w-0 flex-1 text-sm text-body">
+            {[r.birthday && `Birthday ${formatDate(r.birthday)}`, r.anniversary && `Anniversary ${formatDate(r.anniversary)}`].filter(Boolean).join(" · ") ||
+              "Add a birthday to plan ahead"}
+            <nav aria-label="Occasion" className="mt-2 flex flex-wrap gap-1.5">
+              {personOccasions.slice(0, 4).map((o) => (
+                <Link
+                  key={o.key}
+                  href={`/people/${r.id}?o=${encodeURIComponent(o.key)}`}
+                  aria-current={o.key === occ.key ? "true" : undefined}
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold ${o.key === occ.key ? "bg-ink text-lime" : "bg-sage text-ink"}`}
+                >
+                  {o.label.replace(`${r.name}’s `, "").replace(/^./, (c) => c.toUpperCase())}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </div>
+        <TextButton recipientId={r.id} name={r.name} phone={r.phone} fromName={data.profile.display_name} variant="full" />
+        <p className="-mt-1 text-xs text-body">
+          They get a private link to add links or notes. No sign-in needed, and they never see what you’ve bought.
+        </p>
+      </section>
+
+      {data.profile.budget_enabled && (
+        <form action={saveRecipientBudget} className="card mx-4 mt-3 flex flex-col gap-2 p-4">
+          <input type="hidden" name="recipient_id" value={r.id} />
+          <input type="hidden" name="occasion" value={occ.key} />
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-semibold">{occ.label} budget</span>
+            <span className="text-body">{max != null ? `${money(mine)} of ${money(max)}` : `${money(mine)} spent`}</span>
+          </div>
+          {max != null && <Bar pct={(mine / Math.max(max, 1)) * 100} fill={mine > max ? "bg-delivery" : "bg-forest"} h="h-2" />}
+          <div className="flex gap-2">
+            <label htmlFor="max" className="sr-only">Max to spend on {r.name}</label>
+            <input id="max" name="max" className="field" inputMode="decimal" placeholder="Max to spend, e.g. $150" defaultValue={max ?? ""} />
+            <button className="btn btn-secondary">Save</button>
+          </div>
+        </form>
+      )}
+
+      <AddGiftForm recipientId={r.id} occasions={personOccasions} current={occ} />
+
+      {[
+        { title: `${r.name}’s wish list`, items: theirs, empty: `Nothing yet. Text ${r.name} the link and what they add shows up here.` },
+        { title: "Your ideas", items: ideas, empty: "Jot down ideas as they come to you." },
+        { title: `Bought for ${occ.label}`, items: bought, empty: "Nothing bought yet." },
+      ].map((sec) => (
+        <section key={sec.title} className="card mx-4 mt-3 py-1.5">
+          <h2 className="eyebrow px-4 pb-1 pt-2.5">
+            {sec.title} · {sec.items.length}
+          </h2>
+          {sec.items.length ? (
+            <ul className="divide-y divide-sage">
+              {sec.items.map((g) => (
+                <GiftRow key={g.id} gift={g} occasionKey={occ.key} back={back} recipientName={r.name} showStatus={sec.items === bought} />
+              ))}
+            </ul>
+          ) : (
+            <p className="px-4 pb-3 text-sm text-body">{sec.empty}</p>
+          )}
+        </section>
+      ))}
+
+      {elsewhere.length > 0 && (
+        <p className="mx-5 mt-3 text-sm text-body">
+          {elsewhere.length} more gift{elsewhere.length === 1 ? "" : "s"} for other occasions. Switch occasion above to see them.
+        </p>
+      )}
+
+      <section className="card mx-4 mt-3 flex flex-col gap-3 p-4">
+        <h2 className="font-semibold">Plan together</h2>
+        <p className="-mt-2 text-sm text-body">
+          Share {r.name} with someone, like a partner planning for the kids. You’ll both see and edit {r.name}’s gifts. Your other people stay private.
+        </p>
+        {others.length > 0 && (
+          <ul className="flex flex-col gap-2">
+            {others.map((m) => (
+              <li key={m.user_id} className="flex items-center justify-between gap-2 rounded-2xl bg-sage px-3 py-2 text-sm">
+                <span className="font-semibold">{data.names[m.user_id] ?? "Someone"}</span>
+                {owner && (
+                  <form action={removeCoPlanner}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <input type="hidden" name="user_id" value={m.user_id} />
+                    <button className="btn btn-sm bg-white">Remove</button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <InviteButton recipientId={r.id} name={r.name} />
+      </section>
+    </main>
+  );
+}

@@ -1,0 +1,85 @@
+import { PageHeader } from "@/components/bits";
+import { deleteOccasion, saveOccasionBudget, saveSettings, signOut } from "@/app/actions";
+import { loadAppData, pickOccasion } from "@/lib/data";
+import { formatDate } from "@/lib/occasions";
+
+export default async function Settings({ searchParams }: PageProps<"/settings">) {
+  const data = await loadAppData();
+  const sp = await searchParams;
+  const occ = pickOccasion(data, sp.o);
+  const q = `?o=${encodeURIComponent(occ.key)}`;
+
+  return (
+    <main>
+      <PageHeader title="Settings" back={`/${q}`} />
+      {sp.saved && (
+        <p role="status" className="mx-4 mb-3 rounded-2xl bg-lime-pale px-4 py-3 text-sm font-semibold text-forest">
+          Saved
+        </p>
+      )}
+      <form action={saveSettings} className="card mx-4 flex flex-col gap-3 p-5">
+        <label className="label" htmlFor="display_name">Your name</label>
+        <input id="display_name" name="display_name" className="field" defaultValue={data.profile.display_name ?? ""} maxLength={60} />
+        <p className="-mt-1 text-xs text-body">Shown on wish-list texts and to people you plan with.</p>
+        <label className="mt-2 flex items-start gap-3">
+          <input type="checkbox" name="budget_enabled" defaultChecked={data.profile.budget_enabled} className="mt-0.5 h-5 w-5 accent-[#163300]" />
+          <span>
+            <span className="block font-semibold">Track a budget</span>
+            <span className="block text-sm text-body">Set a total for each occasion and a max for each person. Spending counts down as you mark gifts bought.</span>
+          </span>
+        </label>
+        <button className="btn btn-primary mt-2">Save</button>
+      </form>
+
+      {data.profile.budget_enabled && (
+        <section className="card mx-4 mt-3 flex flex-col gap-3 p-5">
+          <h2 className="font-semibold">Total budgets</h2>
+          <ul className="flex flex-col gap-3">
+            {data.occasions
+              .filter((o) => o.kind !== "game")
+              .slice(0, 6)
+              .map((o) => (
+                <li key={o.key}>
+                  <form action={saveOccasionBudget} className="flex items-end gap-2">
+                    <input type="hidden" name="occasion" value={o.key} />
+                    <div className="flex flex-1 flex-col gap-1.5">
+                      <label className="text-sm font-semibold" htmlFor={`b-${o.key}`}>
+                        {o.label} <span className="font-normal text-body">· {formatDate(o.date)}</span>
+                      </label>
+                      <input id={`b-${o.key}`} name="total" className="field" inputMode="decimal" placeholder="No budget" defaultValue={data.occasionBudgets[o.key] ?? ""} />
+                    </div>
+                    <button className="btn btn-secondary">Save</button>
+                  </form>
+                </li>
+              ))}
+          </ul>
+          <p className="text-xs text-body">Set a max for each person on their page.</p>
+        </section>
+      )}
+
+      {data.custom.length > 0 && (
+        <section className="card mx-4 mt-3 flex flex-col gap-2 p-5">
+          <h2 className="font-semibold">Your occasions</h2>
+          <ul className="flex flex-col gap-2">
+            {data.custom.map((c) => (
+              <li key={c.id} className="flex items-center justify-between gap-2 text-sm">
+                <span>
+                  {c.name} · {formatDate(c.occasion_date)}
+                  {c.repeats_yearly ? " · yearly" : ""}
+                </span>
+                <form action={deleteOccasion}>
+                  <input type="hidden" name="id" value={c.id} />
+                  <button className="btn btn-sm text-danger">Remove</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <form action={signOut} className="mx-4 mt-3">
+        <button className="btn btn-outline w-full">Sign out</button>
+      </form>
+    </main>
+  );
+}

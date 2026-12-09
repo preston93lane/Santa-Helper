@@ -1,0 +1,67 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { wishLinkFor } from "@/app/actions";
+import { ChatIcon } from "./icons";
+
+/** Opens the phone's Messages app with a private wish-list link already written */
+export function TextButton({
+  recipientId,
+  name,
+  phone,
+  fromName,
+  variant = "icon",
+}: {
+  recipientId: string;
+  name: string;
+  phone: string | null;
+  fromName: string | null;
+  variant?: "icon" | "full";
+}) {
+  const [pending, start] = useTransition();
+  const [fallback, setFallback] = useState<string | null>(null);
+
+  function go() {
+    start(async () => {
+      const link = await wishLinkFor(recipientId);
+      const body = `Hi ${name}! Add anything you’d like here, links or ideas${fromName ? ` (from ${fromName})` : ""}: ${link}`;
+      const isPhone = /iPhone|iPad|Android/i.test(navigator.userAgent);
+      if (isPhone) {
+        // "?&body=" works on both iOS and Android
+        window.location.href = `sms:${phone ?? ""}?&body=${encodeURIComponent(body)}`;
+      } else {
+        try {
+          await navigator.clipboard.writeText(body);
+        } catch {}
+        setFallback(body);
+      }
+    });
+  }
+
+  return (
+    <>
+      {variant === "icon" ? (
+        <button
+          type="button"
+          onClick={go}
+          disabled={pending}
+          aria-label={`Text ${name} a link to their wish list`}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage hover:bg-[#dde2da]"
+        >
+          <ChatIcon />
+        </button>
+      ) : (
+        <button type="button" onClick={go} disabled={pending} className="btn btn-primary w-full">
+          <ChatIcon size={18} />
+          {pending ? "Making link…" : `Text ${name} their wish-list link`}
+        </button>
+      )}
+      {fallback && (
+        <div role="status" className="card mt-3 p-4 text-sm">
+          <p className="font-semibold">Copied. Paste this into a text to {name}:</p>
+          <p className="mt-1 break-all text-body">{fallback}</p>
+        </div>
+      )}
+    </>
+  );
+}
