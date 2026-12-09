@@ -3,7 +3,7 @@ import { Avatar, Bar } from "@/components/bits";
 import { GearIcon, PlusIcon } from "@/components/icons";
 import { OccasionPicker } from "@/components/OccasionPicker";
 import { TextButton } from "@/components/TextButton";
-import { coPlanners, loadAppData, pickOccasion, spentBy } from "@/lib/data";
+import { coPlanners, hasGuestList, loadAppData, peopleOn, pickOccasion, spentBy } from "@/lib/data";
 import { money } from "@/lib/money";
 import { daysLabel, formatDate, giftInOccasion } from "@/lib/occasions";
 
@@ -12,12 +12,13 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
   const { o, imported, imported_ideas } = await searchParams;
   const occ = pickOccasion(data, o);
   const inOcc = data.gifts.filter((g) => giftInOccasion(g, occ));
-  const people =
-    occ.kind === "birthday" || occ.kind === "anniversary" ? data.recipients.filter((r) => r.id === occ.recipientId) : data.recipients;
+  const listHref = `/occasions/people?o=${encodeURIComponent(occ.key)}`;
+  const people = peopleOn(data, occ);
+  const onList = new Set(people.map((r) => r.id));
   const budgetOn = data.profile.budget_enabled;
   const total = data.occasionBudgets[occ.key];
   const spent = spentBy(inOcc, data.userId);
-  const count = (s: string) => inOcc.filter((g) => g.status === s).length;
+  const count = (s: string) => inOcc.filter((g) => g.status === s && (!g.recipient_id || onList.has(g.recipient_id) || g.occasion_date)).length;
   const weekAgo = data.loadedAt - 7 * 86_400_000;
   const q = `?o=${encodeURIComponent(occ.key)}`;
 
@@ -78,8 +79,26 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
         ))}
       </div>
 
-      <ul className="flex flex-col gap-2 px-4 pt-3">
-        {people.length === 0 && (
+      {hasGuestList(occ) && data.recipients.length > 0 && (
+        <div className="flex items-center justify-between px-5 pt-3 text-sm">
+          <span className="text-body">
+            {people.length} of {data.recipients.length} people on the {occ.label} list
+          </span>
+          <Link href={listHref} className="font-semibold text-forest underline">
+            Add or remove
+          </Link>
+        </div>
+      )}
+      <ul className="flex flex-col gap-2 px-4 pt-2">
+        {people.length === 0 && data.recipients.length > 0 && hasGuestList(occ) && (
+          <li className="card p-6 text-center">
+            <p className="text-lg font-semibold">Nobody on the {occ.label} list yet</p>
+            <Link href={listHref} className="btn btn-primary mt-4">
+              Choose people
+            </Link>
+          </li>
+        )}
+        {data.recipients.length === 0 && (
           <li className="card p-6 text-center">
             <p className="text-lg font-semibold">Who are you shopping for?</p>
             <p className="mt-1 text-sm text-body">Add the people on your list. You can text each of them a link to add their own ideas.</p>
