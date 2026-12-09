@@ -9,13 +9,12 @@ export function TextButton({
   recipientId,
   name,
   phone,
-  fromName,
   variant = "icon",
 }: {
   recipientId: string;
   name: string;
   phone: string | null;
-  fromName: string | null;
+  fromName?: string | null;
   variant?: "icon" | "full";
 }) {
   const [pending, start] = useTransition();
@@ -24,7 +23,8 @@ export function TextButton({
   function go() {
     start(async () => {
       const link = await wishLinkFor(recipientId);
-      const body = `Hi ${name}! Add anything you’d like here, links or ideas${fromName ? ` (from ${fromName})` : ""}: ${link}`;
+      const first = name.trim().split(/\s+/)[0] || name;
+      const body = `Hi ${first}! I’m using an app to keep track of Christmas gifts this year. Could you open the link below and add a few gift ideas for yourself? Links or quick notes both work, and it only takes a minute.\n\n${link}`;
       const isPhone = /iPhone|iPad|Android/i.test(navigator.userAgent);
       if (isPhone) {
         // "?&body=" works on both iOS and Android
