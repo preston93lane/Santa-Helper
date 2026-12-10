@@ -11,14 +11,14 @@ const TABS = [
   { href: "/me", label: "My list", Icon: StarIcon, match: (p: string) => p.startsWith("/me") },
 ];
 
-/** Floating frosted tab bar. Not position: fixed (iOS Safari drifts fixed bars); it sits under the scroll box. */
+/** Flat tab bar. Not position: fixed (iOS Safari drifts fixed bars); it sits under the scroll box. */
 export function BottomNav() {
   const path = usePathname();
   const params = useSearchParams();
   const o = params.get("o");
   return (
-    <nav aria-label="Main" className="shrink-0 px-3 pt-1 pb-[max(env(safe-area-inset-bottom),12px)]">
-      <div className="mx-auto grid max-w-xl grid-cols-4 rounded-[28px] border border-white/10 bg-[#142040]/75 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_44px_rgba(0,0,0,0.5)] backdrop-blur-xl">
+    <nav aria-label="Main" className="shrink-0 bg-[#121a16] pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto grid max-w-xl grid-cols-4 px-2 pb-2 pt-2.5">
         {TABS.map(({ href, label, Icon, match }) => {
           const active = match(path);
           return (
@@ -26,11 +26,11 @@ export function BottomNav() {
               key={href}
               href={o && href !== "/me" ? `${href}?o=${encodeURIComponent(o)}` : href}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[11px] font-semibold transition-colors ${
-                active ? "bg-lime/15 text-accent" : "text-body hover:text-ink"
-              }`}
+              className={`flex min-h-12 flex-col items-center justify-center gap-1 text-xs ${active ? "font-semibold text-ink" : "text-body hover:text-ink"}`}
             >
-              <Icon size={20} />
+              <span className={`flex h-8 w-16 items-center justify-center rounded-full ${active ? "bg-tonal text-tonal-ink" : ""}`}>
+                <Icon size={20} />
+              </span>
               {label}
             </Link>
           );

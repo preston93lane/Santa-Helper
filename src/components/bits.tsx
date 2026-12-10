@@ -27,6 +27,23 @@ export function Steps({ status }: { status: GiftStatus }) {
   );
 }
 
+// People are saved with light pastel colors; on the dark theme each maps to a deeper shade that white text reads on.
+const DEEP: Record<string, string> = {
+  "#c5edab": "#2e8a6b",
+  "#ffc091": "#b8673a",
+  "#bdebff": "#3d7fa8",
+  "#e2f6d5": "#4f7cc9",
+  "#ffe08a": "#a87d2c",
+  "#f5c6d0": "#c2577f",
+};
+const SPARE = ["#2e8a6b", "#b8673a", "#3d7fa8", "#7a5cc2", "#a87d2c", "#c2577f", "#4f7cc9"];
+function avatarColor(name: string, color: string | null) {
+  if (color && DEEP[color.toLowerCase()]) return DEEP[color.toLowerCase()];
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return SPARE[h % SPARE.length];
+}
+
 export function Avatar({ name, color, photo, size = 44 }: { name: string; color: string | null; photo?: string | null; size?: number }) {
   if (photo)
     return (
@@ -38,20 +55,14 @@ export function Avatar({ name, color, photo, size = 44 }: { name: string; color:
         width={size}
         height={size}
         className="shrink-0 rounded-full object-cover"
-        style={{ width: size, height: size, boxShadow: "0 4px 10px rgba(0,0,0,0.25)" }}
+        style={{ width: size, height: size }}
       />
     );
   return (
     <div
       aria-hidden="true"
-      className="font-display flex shrink-0 items-center justify-center rounded-full font-bold text-night"
-      style={{
-        width: size,
-        height: size,
-        fontSize: size * 0.4,
-        background: `radial-gradient(circle at 32% 26%, #ffffff 0%, ${color ?? "#f2c94c"} 58%)`,
-        boxShadow: `inset 0 -3px 6px rgba(0,0,0,0.12), 0 0 16px -4px ${color ?? "#f2c94c"}, 0 4px 10px rgba(0,0,0,0.35)`,
-      }}
+      className="flex shrink-0 items-center justify-center rounded-full font-medium text-white"
+      style={{ width: size, height: size, fontSize: size * 0.42, background: avatarColor(name, color) }}
     >
       {name.trim().charAt(0).toUpperCase()}
     </div>
@@ -72,12 +83,13 @@ export function PageHeader({ title, back, action }: { title: string; back?: stri
   );
 }
 
-/** A card that opens and closes. Works without JavaScript. */
+/** A section that opens and closes. Works without JavaScript. `plain` drops the card so rows can stack Gmail-style. */
 export function Fold({
   title,
   count,
   dot,
   open = true,
+  plain = false,
   className = "",
   children,
 }: {
@@ -85,16 +97,16 @@ export function Fold({
   count?: number;
   dot?: string;
   open?: boolean;
+  plain?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <details open={open} className={`fold card ${className}`}>
-      <summary className="flex min-h-14 items-center gap-3 px-4 py-3">
-        {dot && <span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full" style={{ background: dot, boxShadow: `0 0 10px ${dot}` }} />}
-        <span className="min-w-0 flex-1 font-semibold">{title}</span>
+    <details open={open} className={`fold ${plain ? "" : "card"} ${className}`}>
+      <summary className={`flex min-h-12 items-center gap-3 ${plain ? "px-2.5 pb-2 pt-3" : "px-4 py-3"}`}>
+        <span className={`min-w-0 flex-1 ${plain ? "text-sm tracking-wide text-body" : "font-semibold"}`}>{title}</span>
         {count != null && (
-          <span className="font-display text-sm font-bold" style={dot ? { color: dot } : undefined}>
+          <span className="rounded-full bg-sage px-2.5 py-0.5 text-xs font-semibold text-body" style={dot ? { background: `${dot}26`, color: dot } : undefined}>
             {count}
           </span>
         )}
