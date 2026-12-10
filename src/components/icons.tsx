@@ -75,3 +75,8 @@ export const BoxIcon = ({ size, className }: P) => (
     <path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10" />
   </svg>
 );
+export const TrashIcon = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+  </svg>
+);
