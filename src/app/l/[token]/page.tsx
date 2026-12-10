@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { WishForm } from "./WishForm";
 
@@ -31,6 +32,15 @@ export default async function WishListPage({ params }: PageProps<"/l/[token]">) 
         </p>
       </section>
       <WishForm token={token} name={first} initial={list.items} />
+      <section className="card p-5">
+        <h2 className="text-lg font-semibold">Want lists of your own?</h2>
+        <p className="mt-1 text-sm text-body">
+          {list.from} uses Santa Helper to keep track of gift ideas and what’s bought for everyone. Make a free account to try it for your own shopping.
+        </p>
+        <Link href="/login" className="btn btn-secondary btn-sm mt-3">
+          Make a free account
+        </Link>
+      </section>
     </main>
   );
 }
