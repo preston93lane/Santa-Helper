@@ -30,7 +30,7 @@ export default async function WishListPage({ params }: PageProps<"/l/[token]">) 
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 py-6">
       <section className="rounded-[24px] bg-forest p-5">
         <h1 className="display text-4xl text-lime">{first}’s wish list</h1>
-        <p className="mt-2 text-sm leading-relaxed text-lime-pale">
+        <p className="mt-2 text-sm leading-relaxed text-body">
           {list.from} will see what you add. No account or app needed, and you won’t see what’s been bought.
         </p>
       </section>

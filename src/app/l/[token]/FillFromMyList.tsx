@@ -27,7 +27,7 @@ export function FillFromMyList({ token, count }: { token: string; count: number 
       </button>
       <p className="text-xs text-body">Copies everything from your wish list in Santa Helper. You can still add more below.</p>
       {msg && (
-        <p role="status" className="text-sm font-semibold text-forest">
+        <p role="status" className="text-sm font-semibold text-accent">
           {msg}
         </p>
       )}

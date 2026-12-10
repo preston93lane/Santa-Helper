@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddGiftForm } from "@/components/AddGiftForm";
-import { Avatar, Bar, PageHeader } from "@/components/bits";
+import { Avatar, Bar, Fold, PageHeader } from "@/components/bits";
 import { GiftRow } from "@/components/GiftRow";
 import { InviteButton } from "@/components/InviteButton";
 import { TextButton } from "@/components/TextButton";
@@ -46,7 +46,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
         title={r.name}
         back={`/${q}`}
         action={
-          <Link href={`/people/${r.id}/edit`} className="btn btn-secondary btn-sm bg-white">
+          <Link href={`/people/${r.id}/edit`} className="btn btn-secondary btn-sm">
             Edit
           </Link>
         }
@@ -64,7 +64,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
                   key={o.key}
                   href={`/people/${r.id}?o=${encodeURIComponent(o.key)}`}
                   aria-current={o.key === occ.key ? "true" : undefined}
-                  className={`rounded-full px-3 py-1.5 text-xs font-semibold ${o.key === occ.key ? "bg-ink text-lime" : "bg-sage text-ink"}`}
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold ${o.key === occ.key ? "bg-lime text-night" : "bg-glass text-ink"}`}
                 >
                   {o.label.replace(`${r.name}’s `, "").replace(/^./, (c) => c.toUpperCase())}
                 </Link>
@@ -73,14 +73,11 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
           </div>
         </div>
         <TextButton recipientId={r.id} name={r.name} phone={r.phone} fromName={data.profile.display_name} variant="full" />
-        <p className="-mt-1 text-xs text-body">
-          They get a private link to add links or notes. No sign-in needed, and they never see what you’ve bought.
-        </p>
+        <p className="-mt-1 text-xs text-body">They get a private link to add links or notes. No sign-in needed, and they never see what you’ve bought.</p>
       </section>
 
-      <section className="card mx-4 mt-3 flex flex-col gap-2 p-4" aria-label="Occasion lists">
-        <h2 className="font-semibold">Shopping for {r.name} for</h2>
-        <ul className="flex flex-col gap-2">
+      <Fold title={`Occasions for ${r.name}`} count={listOccasions.filter((x) => x.on).length} open={false} className="mx-4 mt-3">
+        <ul className="flex flex-col gap-2 px-2.5">
           {listOccasions.map(({ o, on }) => {
             const own = ownDays(o);
             return (
@@ -93,14 +90,19 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
                   <input type="hidden" name="label" value={skipLabel(o) ?? o.label} />
                   <input type="hidden" name="included" value={on ? "0" : "1"} />
                   <input type="hidden" name="back" value={back} />
-                  <button className={`btn btn-sm ${on ? "bg-white" : "btn-primary"}`}>{on ? (own ? "Skip" : "Remove") : own ? "Bring back" : "Add"}</button>
+                  <button className={`btn btn-sm ${on ? "bg-glass" : "btn-primary"}`}>{on ? (own ? "Skip" : "Remove") : own ? "Bring back" : "Add"}</button>
                 </form>
               </li>
             );
           })}
         </ul>
-        {(r.birthday || r.anniversary) && <p className="text-xs text-body">Skip their birthday or anniversary if you’re not getting a gift. It stays off your occasions until you bring it back.</p>}
-      </section>
+        {(r.birthday || r.anniversary) && (
+          <p className="px-4 pt-2 text-xs text-body">
+            Skip their birthday or anniversary if you’re not getting a gift. It stays off your occasions until you bring it back.
+          </p>
+        )}
+        <div className="pb-3" />
+      </Fold>
 
       {data.profile.budget_enabled && (
         <form action={saveRecipientBudget} className="card mx-4 mt-3 flex flex-col gap-2 p-4">
@@ -110,9 +112,11 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
             <span className="font-semibold">{occ.label} budget</span>
             <span className="text-body">{max != null ? `${money(mine)} of ${money(max)}` : `${money(mine)} spent`}</span>
           </div>
-          {max != null && <Bar pct={(mine / Math.max(max, 1)) * 100} fill={mine > max ? "bg-delivery" : "bg-forest"} h="h-2" />}
+          {max != null && <Bar pct={(mine / Math.max(max, 1)) * 100} fill={mine > max ? "bg-delivery" : "bg-accent"} h="h-2" />}
           <div className="flex gap-2">
-            <label htmlFor="max" className="sr-only">Max to spend on {r.name}</label>
+            <label htmlFor="max" className="sr-only">
+              Max to spend on {r.name}
+            </label>
             <input id="max" name="max" className="field" inputMode="decimal" placeholder="Max to spend, e.g. $150" defaultValue={max ?? ""} />
             <button className="btn btn-secondary">Save</button>
           </div>
@@ -122,14 +126,26 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
       <AddGiftForm recipientId={r.id} occasions={personOccasions} current={occ} />
 
       {[
-        { title: `${r.name}’s wish list`, items: theirs, empty: `Nothing yet. Text ${r.name} the link and what they add shows up here.` },
-        { title: "Your ideas", items: ideas, empty: "Jot down ideas as they come to you." },
-        { title: `Bought for ${occ.label}`, items: bought, empty: "Nothing bought yet." },
+        {
+          title: `${r.name}’s wish list`,
+          dot: "#ff8a8d",
+          items: theirs,
+          empty: `Nothing yet. Text ${r.name} the link and what they add shows up here.`,
+        },
+        {
+          title: "Your ideas",
+          dot: "#f2c94c",
+          items: ideas,
+          empty: "Jot down ideas as they come to you.",
+        },
+        {
+          title: `Bought for ${occ.label}`,
+          dot: "#6fd39b",
+          items: bought,
+          empty: "Nothing bought yet.",
+        },
       ].map((sec) => (
-        <section key={sec.title} className="card mx-4 mt-3 py-1.5">
-          <h2 className="eyebrow px-4 pb-1 pt-2.5">
-            {sec.title} · {sec.items.length}
-          </h2>
+        <Fold key={sec.title} title={sec.title} count={sec.items.length} dot={sec.dot} open={sec.items.length > 0} className="mx-4 mt-3">
           {sec.items.length ? (
             <ul className="divide-y divide-sage">
               {sec.items.map((g) => (
@@ -139,7 +155,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
           ) : (
             <p className="px-4 pb-3 text-sm text-body">{sec.empty}</p>
           )}
-        </section>
+        </Fold>
       ))}
 
       {elsewhere.length > 0 && (
@@ -148,29 +164,30 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
         </p>
       )}
 
-      <section className="card mx-4 mt-3 flex flex-col gap-3 p-4">
-        <h2 className="font-semibold">Plan together</h2>
-        <p className="-mt-2 text-sm text-body">
-          Share {r.name} with someone, like a partner planning for the kids. You’ll both see and edit {r.name}’s gifts. Your other people stay private.
-        </p>
-        {others.length > 0 && (
-          <ul className="flex flex-col gap-2">
-            {others.map((m) => (
-              <li key={m.user_id} className="flex items-center justify-between gap-2 rounded-2xl bg-sage px-3 py-2 text-sm">
-                <span className="font-semibold">{data.names[m.user_id] ?? "Someone"}</span>
-                {owner && (
-                  <form action={removeCoPlanner}>
-                    <input type="hidden" name="id" value={r.id} />
-                    <input type="hidden" name="user_id" value={m.user_id} />
-                    <button className="btn btn-sm bg-white">Remove</button>
-                  </form>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-        <InviteButton recipientId={r.id} name={r.name} />
-      </section>
+      <Fold title="Plan together" count={others.length || undefined} open={others.length > 0} className="mx-4 mt-3">
+        <div className="flex flex-col gap-3 px-4 pb-4">
+          <p className="text-sm text-body">
+            Share {r.name} with someone, like a partner planning for the kids. You’ll both see and edit {r.name}’s gifts. Your other people stay private.
+          </p>
+          {others.length > 0 && (
+            <ul className="flex flex-col gap-2">
+              {others.map((m) => (
+                <li key={m.user_id} className="flex items-center justify-between gap-2 rounded-2xl bg-sage px-3 py-2 text-sm">
+                  <span className="font-semibold">{data.names[m.user_id] ?? "Someone"}</span>
+                  {owner && (
+                    <form action={removeCoPlanner}>
+                      <input type="hidden" name="id" value={r.id} />
+                      <input type="hidden" name="user_id" value={m.user_id} />
+                      <button className="btn btn-sm bg-glass">Remove</button>
+                    </form>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          <InviteButton recipientId={r.id} name={r.name} />
+        </div>
+      </Fold>
     </main>
   );
 }

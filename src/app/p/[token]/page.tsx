@@ -26,12 +26,12 @@ export default async function SharedPeoplePage({ params }: PageProps<"/p/[token]
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 py-6">
       <section className="rounded-[24px] bg-forest p-5">
         <h1 className="display text-4xl text-lime">{from}’s people</h1>
-        <p className="mt-2 text-sm leading-relaxed text-lime-pale">
+        <p className="mt-2 text-sm leading-relaxed text-body">
           Tap the button at the bottom to add them to your list, with their birthdays and numbers. Uncheck anyone you don’t buy for.
         </p>
       </section>
       <PeoplePicker contacts={shared.people} existing={(mine ?? []).map((r) => r.name)} />
-      <Link href="/" className="text-center text-sm font-semibold text-forest underline">
+      <Link href="/" className="text-center text-sm font-semibold text-accent underline">
         Skip for now
       </Link>
     </main>

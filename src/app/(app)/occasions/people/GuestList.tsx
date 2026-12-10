@@ -58,10 +58,10 @@ export function GuestList({ label, people, back }: { label: string; people: P[];
           {on.size} of {people.length} on the list
         </span>
         <span className="flex gap-3">
-          <button type="button" className="font-semibold text-forest underline" onClick={() => setShown(true)}>
+          <button type="button" className="font-semibold text-accent underline" onClick={() => setShown(true)}>
             {q ? "Add these" : "Everyone"}
           </button>
-          <button type="button" className="font-semibold text-forest underline" onClick={() => setShown(false)}>
+          <button type="button" className="font-semibold text-accent underline" onClick={() => setShown(false)}>
             {q ? "Remove these" : "Nobody"}
           </button>
         </span>
@@ -71,7 +71,7 @@ export function GuestList({ label, people, back }: { label: string; people: P[];
         {shown.map((p) => (
           <li key={p.id}>
             <label className="flex cursor-pointer items-center gap-3 px-4 py-2.5">
-              <input type="checkbox" checked={on.has(p.id)} onChange={() => toggle(p.id)} className="h-5 w-5 shrink-0 accent-[#163300]" />
+              <input type="checkbox" checked={on.has(p.id)} onChange={() => toggle(p.id)} className="h-5 w-5 shrink-0 accent-[#f2c94c]" />
               <Avatar name={p.name} color={p.color} size={36} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{p.name}</span>

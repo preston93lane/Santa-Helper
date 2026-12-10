@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/bits";
+import { PageHeader, Fold } from "@/components/bits";
 import { addMyWish, newMyListLink, removeMyWish, updateMyWish } from "@/app/mylist-actions";
 import { money } from "@/lib/money";
 import { siteOf, type MyWish } from "@/lib/mylist";
@@ -13,7 +13,10 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
     supabase.from("my_wishes").select("id, title, url, notes, price").order("created_at"),
     supabase.from("my_wish_shares").select("token").maybeSingle(),
   ]);
-  const items = ((data ?? []) as MyWish[]).map((w) => ({ ...w, price: w.price == null ? null : Number(w.price) }));
+  const items = ((data ?? []) as MyWish[]).map((w) => ({
+    ...w,
+    price: w.price == null ? null : Number(w.price),
+  }));
   const editing = items.find((w) => w.id === edit);
 
   return (
@@ -39,17 +42,25 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
       <form action={editing ? updateMyWish : addMyWish} key={editing?.id ?? "new"} className="card mx-4 mt-3 flex flex-col gap-3 p-4">
         <h2 className="font-semibold">{editing ? "Edit" : "Add something you want"}</h2>
         {editing && <input type="hidden" name="id" value={editing.id} />}
-        <label className="label" htmlFor="mw-title">What is it?</label>
+        <label className="label" htmlFor="mw-title">
+          What is it?
+        </label>
         <input id="mw-title" name="title" className="field" maxLength={200} placeholder="Blue wool scarf" defaultValue={editing?.title} />
-        <label className="label" htmlFor="mw-url">Link <span className="font-normal text-body">(optional)</span></label>
+        <label className="label" htmlFor="mw-url">
+          Link <span className="font-normal text-body">(optional)</span>
+        </label>
         <input id="mw-url" name="url" className="field" inputMode="url" placeholder="https://" defaultValue={editing?.url ?? ""} />
         <div className="flex gap-2">
           <div className="flex w-28 flex-col gap-1.5">
-            <label className="label" htmlFor="mw-price">Price</label>
+            <label className="label" htmlFor="mw-price">
+              Price
+            </label>
             <input id="mw-price" name="price" className="field" inputMode="decimal" placeholder="$40" defaultValue={editing?.price ?? ""} />
           </div>
           <div className="flex flex-1 flex-col gap-1.5">
-            <label className="label" htmlFor="mw-notes">Details</label>
+            <label className="label" htmlFor="mw-notes">
+              Details
+            </label>
             <input id="mw-notes" name="notes" className="field" maxLength={1000} placeholder="Size M, navy" defaultValue={editing?.notes ?? ""} />
           </div>
         </div>
@@ -63,8 +74,7 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
         </div>
       </form>
 
-      <section className="card mx-4 mt-3 py-1.5">
-        <h2 className="eyebrow px-4 pb-1 pt-2.5">On my list · {items.length}</h2>
+      <Fold title="On my list" count={items.length} dot="#f2c94c" className="mx-4 mt-3">
         {items.length ? (
           <ul className="divide-y divide-sage">
             {items.map((w) => (
@@ -87,12 +97,12 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
         ) : (
           <p className="px-4 pb-3 text-sm text-body">Nothing yet. Add the first thing you’d like.</p>
         )}
-      </section>
+      </Fold>
 
       {share && (
         <form action={newMyListLink} className="mx-4 mt-3 flex items-center justify-between gap-2 px-1 text-xs text-body">
           <span>Shared a link you want to turn off?</span>
-          <button className="font-semibold text-forest underline">Make a new link</button>
+          <button className="font-semibold text-accent underline">Make a new link</button>
         </form>
       )}
     </main>

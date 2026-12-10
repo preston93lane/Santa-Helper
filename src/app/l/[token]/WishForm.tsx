@@ -59,7 +59,7 @@ export function WishForm({ token, name, initial }: { token: string; name: string
               role="tab"
               aria-selected={mode === m}
               onClick={() => setMode(m)}
-              className={`h-10 rounded-full text-sm font-semibold ${mode === m ? "bg-ink text-lime" : "text-ink"}`}
+              className={`h-10 rounded-full text-sm font-semibold ${mode === m ? "bg-lime text-night" : "text-ink"}`}
             >
               {m === "link" ? "Paste a link" : "Write a note"}
             </button>
@@ -84,7 +84,7 @@ export function WishForm({ token, name, initial }: { token: string; name: string
           {busy ? "Adding…" : "Add to my list"}
         </button>
         {msg && (
-          <p role="status" className={`text-sm font-semibold ${msg.ok ? "text-forest" : "text-danger"}`}>
+          <p role="status" className={`text-sm font-semibold ${msg.ok ? "text-accent" : "text-danger"}`}>
             {msg.text}
           </p>
         )}

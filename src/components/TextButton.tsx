@@ -46,7 +46,7 @@ export function TextButton({
           onClick={go}
           disabled={pending}
           aria-label={`Text ${name} a link to their wish list`}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage hover:bg-[#dde2da]"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage hover:bg-line"
         >
           <ChatIcon />
         </button>

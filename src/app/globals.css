@@ -1,51 +1,74 @@
 @import "tailwindcss";
 
-/* Wise-inspired palette (from getdesign.md), tuned for Santa Helper */
+/* "Silent night": navy sky, warm gold, berry red. Picked by Preston 2026-12-10. */
 @theme {
-  --color-lime: #9fe870;
-  --color-lime-soft: #cdffad;
-  --color-lime-mid: #c5edab;
-  --color-lime-pale: #e2f6d5;
-  --color-ink: #0e0f0c;
-  --color-forest: #163300;
-  --color-forest-2: #2d4d18;
-  --color-body: #454745;
-  --color-mute: #6b6d6a;
-  --color-sage: #e8ebe6;
-  --color-line: #d5dbd2;
-  --color-delivery: #8a4d00;
-  --color-delivery-bg: #fff1d6;
-  --color-wrap: #0b5d8f;
-  --color-wrap-bg: #ddf3ff;
-  --color-tree: #054d28;
-  --color-tree-bg: #e2f6d5;
-  --color-danger: #a72027;
+  --color-lime: #f2c94c; /* primary (gold) */
+  --color-lime-soft: #f8dc7a;
+  --color-lime-mid: #e6d39a; /* soft gold text on bands */
+  --color-lime-pale: #2c3352; /* gold-tinted chip */
+  --color-accent: #f2c94c;
+  --color-berry: #ff8a8d;
+  --color-night: #0f1a33; /* text on gold */
+  --color-ink: #eef1f8; /* main text */
+  --color-forest: #182a58; /* raised band */
+  --color-forest-2: #22356a;
+  --color-body: #a9b4d0;
+  --color-mute: #8592b4;
+  --color-sage: #1e2e5c; /* quiet surface */
+  --color-line: #2e4075;
+  --color-delivery: #ffb35c;
+  --color-delivery-bg: #3a2e22;
+  --color-wrap: #7cc4ff;
+  --color-wrap-bg: #1c3358;
+  --color-tree: #6fd39b;
+  --color-tree-bg: #183c3a;
+  --color-danger: #ff7b80;
   --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-inter), system-ui, sans-serif;
   --radius-card: 24px;
+}
+
+/* Frosted glass surface for buttons and small panels */
+@utility bg-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 12px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 html {
   -webkit-tap-highlight-color: transparent;
+  color-scheme: dark;
+  background: #0b1428;
 }
 
 body {
-  background: var(--color-sage);
   color: var(--color-ink);
   font-feature-settings: "calt";
+  background:
+    radial-gradient(1.2px 1.2px at 12% 8%, rgba(242, 201, 76, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 78% 5%, rgba(242, 201, 76, 0.6), transparent 60%),
+    radial-gradient(1.4px 1.4px at 90% 18%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1px 1px at 35% 14%, rgba(255, 255, 255, 0.45), transparent 60%),
+    radial-gradient(1px 1px at 55% 30%, rgba(242, 201, 76, 0.4), transparent 60%),
+    radial-gradient(1px 1px at 22% 42%, rgba(255, 255, 255, 0.3), transparent 60%),
+    radial-gradient(120% 55% at 85% 0%, #26407c 0%, #14234b 45%, #0b1428 100%) fixed;
+  background-color: #0b1428;
 }
 
 .display {
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 0.92;
+  line-height: 1;
 }
 
 .field {
   width: 100%;
   height: 48px;
-  border-radius: 12px;
-  border: 1px solid var(--color-ink);
-  background: #fff;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(8, 14, 32, 0.45);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
   padding: 0 14px;
   font-size: 16px;
   color: var(--color-ink);
@@ -59,11 +82,15 @@ textarea.field {
 .btn:focus-visible,
 a:focus-visible,
 button:focus-visible {
-  outline: 3px solid #38c8ff;
+  outline: 3px solid #f2c94c;
   outline-offset: 2px;
 }
 
+.field::placeholder {
+  color: var(--color-mute);
+}
 .btn {
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -76,28 +103,33 @@ button:focus-visible {
   white-space: nowrap;
   cursor: pointer;
 }
+.btn:active {
+  transform: scale(0.97);
+}
 .btn-primary {
-  background: var(--color-lime);
-  color: var(--color-ink);
+  background: linear-gradient(180deg, #f8dc7a 0%, #e5b52e 100%);
+  color: var(--color-night);
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 22px rgba(242, 201, 76, 0.28);
 }
 .btn-primary:hover {
-  background: var(--color-lime-soft);
+  background: linear-gradient(180deg, #fbe59a 0%, #ecc044 100%);
 }
-.btn-secondary {
-  background: var(--color-sage);
+.btn-secondary,
+.btn-outline {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
   color: var(--color-ink);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 12px rgba(0, 0, 0, 0.25);
 }
-.btn-secondary:hover {
-  background: #dde2da;
+.btn-secondary:hover,
+.btn-outline:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
 }
 .btn-dark {
-  background: var(--color-ink);
-  color: var(--color-lime);
-}
-.btn-outline {
-  background: #fff;
-  color: var(--color-ink);
-  border: 1px solid var(--color-ink);
+  background: rgba(242, 201, 76, 0.16);
+  color: var(--color-accent);
+  border: 1px solid rgba(242, 201, 76, 0.35);
 }
 .btn-sm {
   min-height: 40px;
@@ -110,8 +142,30 @@ button:focus-visible {
 }
 
 .card {
-  background: #fff;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: var(--radius-card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* Raised bands (page heroes): a lighter patch of sky */
+.bg-forest {
+  background: radial-gradient(120% 120% at 85% 0%, #2a4386 0%, #182a58 55%, #132247 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+/* Collapsible sections */
+details.fold > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details.fold > summary::-webkit-details-marker {
+  display: none;
+}
+details.fold[open] > summary .fold-chev {
+  transform: rotate(180deg);
 }
 .label {
   font-size: 14px;

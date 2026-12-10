@@ -16,7 +16,7 @@ export function AddGiftForm({
   title?: string;
 }) {
   return (
-    <details className="card group mx-4 mt-3 p-4" open={false}>
+    <details className="fold card group mx-4 mt-3 p-4" open={false}>
       <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
         {title}
         <span className="btn btn-primary btn-sm group-open:hidden">Add</span>

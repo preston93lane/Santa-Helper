@@ -8,7 +8,7 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
       <div className="rounded-[24px] bg-forest p-6">
         <p className="text-sm font-semibold text-lime-mid">Santa Helper</p>
         <h1 className="display mt-2 text-5xl text-lime">Every gift, sorted.</h1>
-        <p className="mt-3 text-sm text-lime-pale">Lists and ideas for everyone you shop for, from first idea to under the tree.</p>
+        <p className="mt-3 text-sm text-body">Lists and ideas for everyone you shop for, from first idea to under the tree.</p>
       </div>
       <div className="card p-6">
         <LoginForm next={next} />

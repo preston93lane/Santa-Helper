@@ -46,7 +46,7 @@ export function PeoplePicker({ contacts, existing }: { contacts: ImportedContact
         <span className="font-semibold">
           {rows.length} {rows.length === 1 ? "person" : "people"}
         </span>
-        <button type="button" className="font-semibold text-forest underline" onClick={() => setRows(rows.map((r) => ({ ...r, pick: !rows.every((x) => x.pick) })))}>
+        <button type="button" className="font-semibold text-accent underline" onClick={() => setRows(rows.map((r) => ({ ...r, pick: !rows.every((x) => x.pick) })))}>
           {rows.every((x) => x.pick) ? "Select none" : "Select all"}
         </button>
       </div>
@@ -58,7 +58,7 @@ export function PeoplePicker({ contacts, existing }: { contacts: ImportedContact
                 type="checkbox"
                 checked={r.pick}
                 onChange={() => setRows(rows.map((x, j) => (j === i ? { ...x, pick: !x.pick } : x)))}
-                className="h-5 w-5 shrink-0 accent-[#163300]"
+                className="h-5 w-5 shrink-0 accent-[#f2c94c]"
               />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{r.name}</span>

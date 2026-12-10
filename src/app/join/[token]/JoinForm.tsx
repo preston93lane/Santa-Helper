@@ -106,7 +106,7 @@ export function JoinForm({ token, from }: { token: string; from: string }) {
           />
           <DayPicker id={`bday-${i}`} label="Birthday" value={p.birthday} onChange={(v) => set(i, { birthday: v })} />
           <details>
-            <summary className="cursor-pointer text-sm font-semibold text-forest">Add a wedding anniversary</summary>
+            <summary className="cursor-pointer text-sm font-semibold text-accent">Add a wedding anniversary</summary>
             <div className="mt-3">
               <DayPicker id={`ann-${i}`} label="Anniversary" value={p.anniversary} onChange={(v) => set(i, { anniversary: v })} />
             </div>

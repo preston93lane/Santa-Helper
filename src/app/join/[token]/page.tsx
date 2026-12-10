@@ -24,7 +24,7 @@ export default async function JoinPage({ params }: PageProps<"/join/[token]">) {
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 py-6">
       <section className="rounded-[24px] bg-forest p-5">
         <h1 className="display text-4xl text-lime">Add your birthday</h1>
-        <p className="mt-2 text-sm leading-relaxed text-lime-pale">
+        <p className="mt-2 text-sm leading-relaxed text-body">
           {from} is keeping track of birthdays and gifts for the family. Fill this in once and you’re done. No app or account needed.
         </p>
       </section>

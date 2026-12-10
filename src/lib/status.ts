@@ -22,7 +22,7 @@ export const STATUS_PILL: Record<GiftStatus, string> = {
   needs_delivery: "bg-delivery-bg text-delivery",
   needs_wrapping: "bg-wrap-bg text-wrap",
   under_tree: "bg-tree-bg text-tree",
-  given: "bg-forest text-lime",
+  given: "bg-lime-pale text-accent",
 };
 
 export const STATUS_ORDER: GiftStatus[] = ["idea", "needs_delivery", "needs_wrapping", "under_tree", "given"];

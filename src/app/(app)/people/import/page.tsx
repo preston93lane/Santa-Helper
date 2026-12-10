@@ -22,7 +22,7 @@ export default async function ImportContacts() {
           </li>
         </ul>
         <p className="text-body">
-          Not many birthdays saved in your contacts? <Link href="/people/family" className="font-semibold text-forest underline">Text the family a sign-up link</Link> and they fill in their own.
+          Not many birthdays saved in your contacts? <Link href="/people/family" className="font-semibold text-accent underline">Text the family a sign-up link</Link> and they fill in their own.
         </p>
         <p className="text-body">We keep their name, birthday, anniversary and mobile number. Nothing is added until you choose who to add.</p>
       </section>

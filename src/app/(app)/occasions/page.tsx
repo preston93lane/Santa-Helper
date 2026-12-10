@@ -35,10 +35,10 @@ export default async function OccasionsPage({ searchParams }: PageProps<"/occasi
   }
 
   return (
-    <main className="-mb-6 flex-1 bg-forest pb-6">
+    <main className="flex-1">
       <header className="flex items-center justify-between px-5 pb-2 pt-6">
-        <h1 className="display text-[44px] text-lime">Coming up</h1>
-        <a href="#add-occasion" aria-label="Add an occasion" className="flex h-11 w-11 items-center justify-center rounded-full bg-forest-2 text-white">
+        <h1 className="display text-[42px]">Coming up</h1>
+        <a href="#add-occasion" aria-label="Add an occasion" className="btn-primary flex h-11 w-11 items-center justify-center rounded-full">
           <PlusIcon size={20} />
         </a>
       </header>
@@ -51,25 +51,25 @@ export default async function OccasionsPage({ searchParams }: PageProps<"/occasi
               <Link
                 href={`/occasions?o=${encodeURIComponent(o.key)}`}
                 aria-current={active ? "true" : undefined}
-                className={`flex h-full w-40 flex-col gap-1 rounded-[24px] p-4 ${active ? "bg-lime text-ink" : "bg-forest-2 text-white"}`}
+                className={`flex h-full w-40 flex-col gap-1 rounded-[24px] p-4 ${active ? "btn-primary" : "card"}`}
               >
-                <span className={`text-xs font-semibold uppercase ${active ? "text-forest" : "text-lime-mid"}`}>
+                <span className={`text-xs font-semibold uppercase ${active ? "text-night/70" : "text-accent"}`}>
                   {formatDate(o.date)} · {daysLabel(o.daysAway)}
                 </span>
-                <span className="text-lg font-black leading-tight">{o.label}</span>
-                <span className={`text-xs ${active ? "text-forest" : "text-lime-mid"}`}>{g.length} bought</span>
+                <span className="font-display text-lg font-bold leading-tight">{o.label}</span>
+                <span className={`text-xs ${active ? "text-night/70" : "text-body"}`}>{g.length} bought</span>
               </Link>
             </li>
           );
         })}
       </ul>
 
-      <section className="min-h-[60dvh] rounded-t-[24px] bg-sage px-4 pb-6 pt-5">
+      <section className="px-4 pb-6 pt-2">
         <div className="px-1">
           <h2 className="text-2xl font-semibold tracking-tight">{occ.label} checklist</h2>
           <p className="text-xs text-body">Idea · Bought · Arrived · Wrapped · Under the tree</p>
           {hasGuestList(occ) && (
-            <Link href={`/occasions/people${q}&back=${encodeURIComponent(`/occasions${q}`)}`} className="btn btn-sm mt-2 bg-white">
+            <Link href={`/occasions/people${q}&back=${encodeURIComponent(`/occasions${q}`)}`} className="btn btn-sm mt-2 bg-glass">
               Add or remove people
             </Link>
           )}
@@ -79,14 +79,14 @@ export default async function OccasionsPage({ searchParams }: PageProps<"/occasi
               <input type="hidden" name="label" value={skipLabel(occ)!} />
               <input type="hidden" name="included" value="0" />
               <input type="hidden" name="back" value="/occasions" />
-              <button className="btn btn-sm bg-white">Not getting a gift? Skip this {occ.kind}</button>
+              <button className="btn btn-sm bg-glass">Not getting a gift? Skip this {occ.kind}</button>
             </form>
           )}
         </div>
         <ul className="mt-3 flex flex-col gap-2">
           {rows.length === 0 && (
             <li className="card p-5 text-sm text-body">
-              Nobody on this one yet. <Link href="/people/new" className="font-semibold text-forest underline">Add a person</Link>
+              Nobody on this one yet. <Link href="/people/new" className="font-semibold text-accent underline">Add a person</Link>
             </li>
           )}
           {rows.map((r) => {
@@ -144,7 +144,7 @@ export default async function OccasionsPage({ searchParams }: PageProps<"/occasi
           <label className="label" htmlFor="odate">Date</label>
           <input id="odate" name="occasion_date" type="date" className="field" required />
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="repeats" defaultChecked className="h-5 w-5 accent-[#163300]" /> Every year
+            <input type="checkbox" name="repeats" defaultChecked className="h-5 w-5 accent-[#f2c94c]" /> Every year
           </label>
           <button className="btn btn-primary">Add occasion</button>
         </form>

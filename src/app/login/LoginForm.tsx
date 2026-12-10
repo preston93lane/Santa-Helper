@@ -146,7 +146,7 @@ export function LoginForm({ next }: { next: string }) {
           </button>
         </form>
         {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
-        <div className="flex justify-between gap-2 text-sm font-semibold text-forest">
+        <div className="flex justify-between gap-2 text-sm font-semibold text-accent">
           <button type="button" onClick={startOver} className="underline">
             Use a different email
           </button>
