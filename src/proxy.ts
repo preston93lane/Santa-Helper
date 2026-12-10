@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Pages anyone can open without signing in
-const PUBLIC_PREFIXES = ["/login", "/auth", "/l/", "/invite/"];
+const PUBLIC_PREFIXES = ["/login", "/auth", "/l/", "/w/", "/invite/"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

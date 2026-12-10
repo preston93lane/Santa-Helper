@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, currentUserId } from "@/lib/supabase/server";
+import { FillFromMyList } from "./FillFromMyList";
 import { WishForm } from "./WishForm";
 
 export const metadata: Metadata = { title: "Your wish list", robots: { index: false, follow: false } };
@@ -10,7 +11,9 @@ type WishList = { name: string; from: string; items: { id: string; title: string
 export default async function WishListPage({ params }: PageProps<"/l/[token]">) {
   const { token } = await params;
   const supabase = await createClient();
-  const { data } = await supabase.rpc("wishlist_for_token", { p_token: token });
+  const [{ data }, userId] = await Promise.all([supabase.rpc("wishlist_for_token", { p_token: token }), currentUserId(supabase)]);
+  // Signed in? Offer to fill this from your own wish list (0 if that list isn’t set up yet)
+  const { count: mine } = userId ? await supabase.from("my_wishes").select("id", { count: "exact", head: true }) : { count: null };
   const list = data as WishList | null;
 
   if (!list)
@@ -31,16 +34,19 @@ export default async function WishListPage({ params }: PageProps<"/l/[token]">) 
           {list.from} will see what you add. No account or app needed, and you won’t see what’s been bought.
         </p>
       </section>
-      <WishForm token={token} name={first} initial={list.items} />
-      <section className="card p-5">
-        <h2 className="text-lg font-semibold">Want lists of your own?</h2>
-        <p className="mt-1 text-sm text-body">
-          {list.from} uses Santa Helper to keep track of gift ideas and what’s bought for everyone. Make a free account to try it for your own shopping.
-        </p>
-        <Link href="/login" className="btn btn-secondary btn-sm mt-3">
-          Make a free account
-        </Link>
-      </section>
+      {userId && mine ? <FillFromMyList token={token} count={mine} /> : null}
+      <WishForm key={list.items.length} token={token} name={first} initial={list.items} />
+      {!userId && (
+        <section className="card p-5">
+          <h2 className="text-lg font-semibold">Want lists of your own?</h2>
+          <p className="mt-1 text-sm text-body">
+            {list.from} uses Santa Helper to keep track of gift ideas and what’s bought for everyone. Make a free account to try it for your own shopping.
+          </p>
+          <Link href="/login" className="btn btn-secondary btn-sm mt-3">
+            Make a free account
+          </Link>
+        </section>
+      )}
     </main>
   );
 }

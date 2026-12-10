@@ -14,7 +14,8 @@ export type AppData = {
   gifts: Gift[];
   games: Game[];
   custom: CustomOccasion[];
-  occasions: Occasion[];
+  occasions: Occasion[]; // upcoming, minus birthdays/anniversaries you skipped
+  skipped: Occasion[]; // birthdays/anniversaries you said you're not buying for
   occasionBudgets: Record<string, number>;
   recipientBudgets: Record<string, number>; // `${recipientId}|${occasionKey}` -> max
   occasionPeople: Record<string, boolean>; // `${recipientId}|${occasionLabel}` -> on the list?
@@ -49,6 +50,16 @@ export async function loadAppData(): Promise<AppData> {
   const gameRows = ((games.data ?? []) as Game[]).map((g) => ({ ...g, price_limit: g.price_limit == null ? null : Number(g.price_limit) }));
   const customRows = (custom.data ?? []) as CustomOccasion[];
 
+  // empty until the occasion_people table exists; then everyone falls back to the defaults
+  const occasionPeople: Record<string, boolean> = Object.fromEntries(
+    (op.data ?? []).map((r) => [`${r.recipient_id}|${r.occasion_label}`, Boolean(r.included)]),
+  );
+  const upcoming = upcomingOccasions({ recipients: recipientRows, custom: customRows, games: gameRows });
+  const isSkipped = (o: Occasion) => {
+    const label = skipLabel(o);
+    return label != null && occasionPeople[`${o.recipientId}|${label}`] === false;
+  };
+
   return {
     userId,
     loadedAt: Date.now(),
@@ -59,11 +70,11 @@ export async function loadAppData(): Promise<AppData> {
     gifts: ((gifts.data ?? []) as Gift[]).map((g) => ({ ...g, price: g.price == null ? null : Number(g.price) })),
     games: gameRows,
     custom: customRows,
-    occasions: upcomingOccasions({ recipients: recipientRows, custom: customRows, games: gameRows }),
+    occasions: upcoming.filter((o) => !isSkipped(o)),
+    skipped: upcoming.filter(isSkipped),
     occasionBudgets: Object.fromEntries((ob.data ?? []).map((r) => [r.occasion_key, Number(r.total)])),
     recipientBudgets: Object.fromEntries((rb.data ?? []).map((r) => [`${r.recipient_id}|${r.occasion_key}`, Number(r.max_amount)])),
-    // empty until the occasion_people table exists; then everyone falls back to the defaults
-    occasionPeople: Object.fromEntries((op.data ?? []).map((r) => [`${r.recipient_id}|${r.occasion_label}`, Boolean(r.included)])),
+    occasionPeople,
   };
 }
 
@@ -101,3 +112,8 @@ export function peopleOn(data: AppData, occ: Occasion) {
 
 /** Can people be added to or removed from this occasion? */
 export const hasGuestList = (occ: Occasion) => occ.kind === "christmas" || occ.kind === "custom";
+
+/** Birthdays and anniversaries can be skipped; this is the label stored in occasion_people for that. */
+export function skipLabel(occ: Occasion) {
+  return (occ.kind === "birthday" || occ.kind === "anniversary") && occ.recipientId ? `__${occ.kind}` : null;
+}
