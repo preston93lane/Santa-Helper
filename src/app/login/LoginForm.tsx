@@ -1,8 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+
+// Remember that a code was sent, so leaving the app to check email doesn't lose the code box
+const KEY = "santa-helper:pending-sign-in";
+
+/** True when opened from the home screen, where email links open in Safari instead of the app */
+function isHomeScreenApp() {
+  return window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+}
 
 export function LoginForm({ next }: { next: string }) {
   const router = useRouter();
@@ -11,9 +19,24 @@ export function LoginForm({ next }: { next: string }) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [homeScreen, setHomeScreen] = useState(false);
 
-  async function send(e: React.FormEvent) {
-    e.preventDefault();
+  useEffect(() => {
+    // read browser-only state after mount, so server and client render the same first
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setHomeScreen(isHomeScreenApp());
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as { email: string; at: number } | null;
+      if (saved && Date.now() - saved.at < 60 * 60 * 1000) {
+        setEmail(saved.email);
+        setSent(true);
+      }
+    } catch {}
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+
+  async function send(e?: { preventDefault(): void }) {
+    e?.preventDefault();
     setBusy(true);
     setError(null);
     const supabase = createClient();
@@ -22,8 +45,14 @@ export function LoginForm({ next }: { next: string }) {
       options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
     });
     setBusy(false);
-    if (error) setError(error.message);
-    else setSent(true);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ email: email.trim(), at: Date.now() }));
+    } catch {}
+    setSent(true);
   }
 
   async function verify(e: React.FormEvent) {
@@ -31,10 +60,26 @@ export function LoginForm({ next }: { next: string }) {
     setBusy(true);
     setError(null);
     const supabase = createClient();
-    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: "email" });
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.replace(/\s/g, ""), type: "email" });
     setBusy(false);
-    if (error) setError(error.message);
-    else router.replace(next);
+    if (error) {
+      setError(/expired|invalid/i.test(error.message) ? "That code didn’t work. Check it, or send a new one." : error.message);
+      return;
+    }
+    try {
+      localStorage.removeItem(KEY);
+    } catch {}
+    router.replace(next);
+    router.refresh();
+  }
+
+  function startOver() {
+    try {
+      localStorage.removeItem(KEY);
+    } catch {}
+    setSent(false);
+    setCode("");
+    setError(null);
   }
 
   if (sent)
@@ -42,19 +87,36 @@ export function LoginForm({ next }: { next: string }) {
       <div className="flex flex-col gap-3">
         <p className="text-lg font-semibold">Check your email</p>
         <p className="text-sm text-body">
-          We sent a sign-in link to <strong className="text-ink">{email}</strong>. Open it on this device.
+          We sent a sign-in code to <strong className="text-ink">{email}</strong>.
+          {homeScreen
+            ? " Type it in below. Email links open in Safari, not this app, so the code is the way to sign in here."
+            : " Type it in below, or tap the link in the email on this device."}
         </p>
-        <form onSubmit={verify} className="mt-2 flex flex-col gap-2">
-          <label className="label" htmlFor="code">Or type the code from the email</label>
-          <input id="code" className="field tracking-[0.3em]" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} maxLength={10} />
-          <button className="btn btn-outline" disabled={busy || code.trim().length < 6}>
-            Sign in with code
+        <form onSubmit={verify} className="mt-1 flex flex-col gap-2">
+          <label className="label" htmlFor="code">Code from the email</label>
+          <input
+            id="code"
+            className="field text-center text-2xl font-semibold tracking-[0.3em]"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            autoFocus
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            maxLength={12}
+          />
+          <button className="btn btn-primary" disabled={busy || code.replace(/\s/g, "").length < 6}>
+            {busy ? "Signing in…" : "Sign in"}
           </button>
         </form>
         {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
-        <button type="button" onClick={() => setSent(false)} className="text-sm font-semibold text-forest underline">
-          Use a different email
-        </button>
+        <div className="flex justify-between gap-2 text-sm font-semibold text-forest">
+          <button type="button" onClick={startOver} className="underline">
+            Use a different email
+          </button>
+          <button type="button" onClick={() => send()} disabled={busy} className="underline">
+            Send a new code
+          </button>
+        </div>
       </div>
     );
 
@@ -63,10 +125,10 @@ export function LoginForm({ next }: { next: string }) {
       <label className="label" htmlFor="email">Email</label>
       <input id="email" type="email" required autoComplete="email" className="field" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
       <button className="btn btn-primary" disabled={busy}>
-        {busy ? "Sending…" : "Email me a sign-in link"}
+        {busy ? "Sending…" : "Email me a sign-in code"}
       </button>
       {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
-      <p className="text-xs text-body">No password. New here? The same link creates your account.</p>
+      <p className="text-xs text-body">No password. New here? The same code creates your account.</p>
     </form>
   );
 }
