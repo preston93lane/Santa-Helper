@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient, currentUserId } from "@/lib/supabase/server";
 import { FillFromMyList } from "./FillFromMyList";
 import { WishForm } from "./WishForm";
+import { ListImporter } from "@/components/ListImporter";
 
 export const metadata: Metadata = { title: "Your wish list", robots: { index: false, follow: false } };
 
@@ -35,6 +36,18 @@ export default async function WishListPage({ params }: PageProps<"/l/[token]">) 
         </p>
       </section>
       {userId && mine ? <FillFromMyList token={token} count={mine} /> : null}
+      <details className="fold card group p-4">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2">
+          <span>
+            <span className="block font-semibold">Have a list already?</span>
+            <span className="block text-xs text-body">Bring your Amazon wish list, or paste a list, all at once.</span>
+          </span>
+          <span className="btn btn-secondary btn-sm group-open:hidden">Import</span>
+        </summary>
+        <div className="mt-3">
+          <ListImporter target={{ kind: "wish", token }} whose="your list" />
+        </div>
+      </details>
       <WishForm key={list.items.length} token={token} name={first} initial={list.items} />
       {!userId && (
         <section className="card p-5">

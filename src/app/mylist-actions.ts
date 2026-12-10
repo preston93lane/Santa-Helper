@@ -29,7 +29,9 @@ const link = (f: FormData) => {
 const fields = (f: FormData) => {
   const url = link(f);
   const title = text(f, "title", 200) ?? (url ? new URL(url).hostname.replace(/^www\./, "") : null);
-  return title ? { title, url, notes: text(f, "notes", 1000), price: parseMoney(f.get("price")) } : null;
+  const q = Math.floor(Number(f.get("quantity") ?? 1));
+  const quantity = Number.isFinite(q) ? Math.min(Math.max(q, 1), 99) : 1;
+  return title ? { title, url, notes: text(f, "notes", 1000), price: parseMoney(f.get("price")), ...(f.has("quantity") ? { quantity } : {}) } : null;
 };
 
 async function siteOrigin() {
@@ -90,23 +92,23 @@ export async function newMyListLink() {
 export async function fillFromMyList(token: string): Promise<{ added: number; error?: string }> {
   const { supabase } = await db();
   const [{ data: mine, error }, { data: current }] = await Promise.all([
-    supabase.from("my_wishes").select("title, url, notes, price").order("created_at"),
+    supabase.from("my_wishes").select("*").order("created_at"),
     supabase.rpc("wishlist_for_token", { p_token: token }),
   ]);
   if (error) return { added: 0, error: error.message };
   const have = new Set(((current as { items?: { title: string }[] } | null)?.items ?? []).map((i) => i.title.trim().toLowerCase()));
-  let added = 0;
-  for (const w of mine ?? []) {
-    if (have.has(w.title.trim().toLowerCase())) continue;
-    const notes = [w.price != null ? `$${Number(w.price)}` : null, w.notes].filter(Boolean).join(" · ");
-    const r = await supabase.rpc("add_wish", { p_token: token, p_title: w.title, p_url: w.url ?? "", p_notes: notes });
-    if (r.error) return { added, error: r.error.message };
-    added++;
-  }
+  // one trip for the whole list; how many you want carries over
+  const items = (mine ?? [])
+    .filter((w) => !have.has(w.title.trim().toLowerCase()))
+    .map((w) => ({ title: w.title, url: w.url, notes: w.notes, price: w.price == null ? null : Number(w.price), qty: w.quantity ?? 1 }));
+  if (!items.length) return { added: 0 };
+  const r = await supabase.rpc("add_wishes", { p_token: token, p_items: items });
+  if (r.error) return { added: 0, error: r.error.message };
+  const added = Number(r.data ?? 0);
   return { added };
 }
 
-type SharedItem = { title: string; url: string | null; notes: string | null; price: number | null };
+type SharedItem = { title: string; url: string | null; notes: string | null; price: number | null; quantity?: number };
 
 /** Someone sent you their list: save it all as ideas for one of your people */
 export async function saveSharedList(form: FormData) {
@@ -132,6 +134,8 @@ export async function saveSharedList(form: FormData) {
       added_by_recipient: true,
       occasion_label: "Christmas",
       occasion_date: null,
+      want_many: (i.quantity ?? 1) > 1,
+      want_count: (i.quantity ?? 1) > 1 ? i.quantity : null,
     }));
   if (rows.length) {
     const { error } = await supabase.from("gifts").insert(rows);

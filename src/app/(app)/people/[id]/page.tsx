@@ -150,7 +150,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
                           w.title
                         )}
                       </p>
-                      <p className="truncate text-xs text-body">{[w.price != null ? money(Number(w.price)) : null, siteOf(w.url), w.notes].filter(Boolean).join(" · ")}</p>
+                      <p className="truncate text-xs text-body">{[(w.quantity ?? 1) > 1 ? `Wants ${w.quantity}` : null, w.price != null ? money(Number(w.price)) : null, siteOf(w.url), w.notes].filter(Boolean).join(" · ")}</p>
                     </div>
                     {planned ? (
                       <span className="text-xs font-semibold text-body">In your list</span>
@@ -181,6 +181,9 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
       })}
 
       <AddGiftForm recipientId={r.id} occasions={personOccasions} current={occ} />
+      <Link href={`/people/${r.id}/import-list`} className="mx-5 mt-2 block text-sm font-semibold text-accent underline">
+        Import a whole list (Amazon wish list, pasted list, CSV)
+      </Link>
 
       {[
         {

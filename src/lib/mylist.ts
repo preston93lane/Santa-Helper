@@ -1,6 +1,6 @@
 import { money } from "./money";
 
-export type MyWish = { id: string; title: string; url: string | null; notes: string | null; price: number | null };
+export type MyWish = { id: string; title: string; url: string | null; notes: string | null; price: number | null; quantity?: number };
 
 /** Someone's own list, published to people who have their number */
 export type PublishedList = { name: string; items: MyWish[] };
@@ -24,7 +24,7 @@ export function siteOf(u: string | null) {
 export function formatMyList(items: MyWish[], link: string) {
   const shown = items.slice(0, 15);
   const lines = shown.map((w) => {
-    const bits = [w.title, w.price != null ? money(w.price) : null, w.notes].filter(Boolean).join(", ");
+    const bits = [w.title, (w.quantity ?? 1) > 1 ? `x${w.quantity}` : null, w.price != null ? money(w.price) : null, w.notes].filter(Boolean).join(", ");
     return `• ${bits}${w.url ? `\n  ${w.url}` : ""}`;
   });
   const more = items.length > shown.length ? `\n…and ${items.length - shown.length} more on the link.` : "";
