@@ -13,7 +13,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
       <section className="rounded-[24px] bg-forest p-6">
         <p className="text-sm font-semibold text-lime-mid">Santa Helper</p>
         <h1 className="display mt-2 text-4xl text-lime">You’re invited to plan gifts together</h1>
-        <p className="mt-3 text-sm text-lime-pale">You’ll both see and edit this person’s gift list, so nobody buys the same thing twice. Your own lists stay private.</p>
+        <p className="mt-3 text-sm text-body">You’ll both see and edit this person’s gift list, so nobody buys the same thing twice. Your own lists stay private.</p>
       </section>
       {sp.error && (
         <p role="alert" className="card p-4 text-sm font-semibold text-danger">

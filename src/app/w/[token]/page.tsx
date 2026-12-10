@@ -30,7 +30,7 @@ export default async function SharedListPage({ params }: PageProps<"/w/[token]">
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 py-6">
       <section className="rounded-[24px] bg-forest p-5">
         <h1 className="display text-4xl text-lime">{first}’s wish list</h1>
-        <p className="mt-2 text-sm leading-relaxed text-lime-pale">Ideas straight from {first}. Tap any link to see it.</p>
+        <p className="mt-2 text-sm leading-relaxed text-body">Ideas straight from {first}. Tap any link to see it.</p>
       </section>
 
       <ul className="flex flex-col gap-2">

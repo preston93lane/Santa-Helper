@@ -13,7 +13,7 @@ export function OccasionPicker({ occasions, current }: { occasions: Occasion[]; 
       <select
         value={current}
         onChange={(e) => router.push(`${path}?o=${encodeURIComponent(e.target.value)}`)}
-        className="h-9 appearance-none rounded-full bg-forest-2 pl-4 pr-9 text-sm font-semibold text-white"
+        className="h-10 appearance-none rounded-full bg-glass pl-4 pr-9 text-sm font-semibold text-ink"
       >
         {occasions.map((o) => (
           <option key={o.key} value={o.key}>
@@ -21,7 +21,7 @@ export function OccasionPicker({ occasions, current }: { occasions: Occasion[]; 
           </option>
         ))}
       </select>
-      <svg className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+      <svg className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-body" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
         <path d="M6 9l6 6 6-6" />
       </svg>
     </label>

@@ -23,7 +23,7 @@ export function RemoveGift({ id, title, back }: { id: string; title: string; bac
     <form action={deleteGift} className="flex shrink-0 flex-col gap-1.5">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="back" value={back} />
-      <button className="btn btn-sm w-full bg-danger text-white">Remove</button>
+      <button className="btn btn-sm w-full bg-danger text-night">Remove</button>
       <button type="button" onClick={() => setAsking(false)} className="btn btn-sm btn-secondary w-full">
         Keep
       </button>

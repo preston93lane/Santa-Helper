@@ -40,7 +40,7 @@ export function GiftRow({
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-body">
           {meta && <span>{meta}</span>}
           {gift.added_by_recipient && (
-            <span className="rounded-full bg-lime-pale px-2 py-0.5 font-semibold text-forest">Added by {recipientName ?? "them"}</span>
+            <span className="rounded-full bg-lime-pale px-2 py-0.5 font-semibold text-accent">Added by {recipientName ?? "them"}</span>
           )}
           {showStatus && <StatusPill status={gift.status} />}
         </div>
