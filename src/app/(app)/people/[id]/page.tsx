@@ -6,15 +6,17 @@ import { Avatar, Bar, Fold, PageHeader } from "@/components/bits";
 import { GiftRow } from "@/components/GiftRow";
 import { InviteButton } from "@/components/InviteButton";
 import { TextButton } from "@/components/TextButton";
-import { removeCoPlanner, saveRecipientBudget, setOnOccasion } from "@/app/actions";
+import { addFromTheirList, removeCoPlanner, saveRecipientBudget, setOnOccasion } from "@/app/actions";
 import { hasGuestList, isOn, loadAppData, skipLabel, spentBy } from "@/lib/data";
 import { money } from "@/lib/money";
 import { formatDate, giftInOccasion } from "@/lib/occasions";
+import { alreadyPlanned, siteOf, type PublishedList } from "@/lib/mylist";
+import { createClient } from "@/lib/supabase/server";
 
 export default async function PersonPage({ params, searchParams }: PageProps<"/people/[id]">) {
   const { id } = await params;
   const sp = await searchParams;
-  const data = await loadAppData();
+  const [data, published] = await Promise.all([loadAppData(), publishedListsFor(id)]);
   const r = data.recipients.find((x) => x.id === id);
   if (!r) notFound();
 
@@ -40,6 +42,8 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
   const others = data.members.filter((m) => m.recipient_id === r.id && m.user_id !== data.userId);
   const max = data.recipientBudgets[`${r.id}|${occ.key}`];
   const mine = spentBy(inOcc, data.userId);
+  const ctx = { userId: data.userId, names: data.names, gifts: data.gifts, shared: others.length > 0 };
+  const lists = published.filter((l) => l.items.length);
 
   return (
     <main>
@@ -124,6 +128,58 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
         </form>
       )}
 
+      {lists.map((l) => {
+        const fresh = l.items.filter((w) => !alreadyPlanned(w, all));
+        return (
+          <Fold key={l.name} title={`${l.name}’s own list`} count={l.items.length} dot="#8cc8f0" open={fresh.length > 0} className="mx-4 mt-3">
+            <p className="px-4 pb-2 text-xs text-body">
+              {l.name} published this from their phone number. Add what you might get to your ideas, so you can mark it bought. They never see that.
+            </p>
+            <ul className="divide-y divide-sage">
+              {l.items.map((w) => {
+                const planned = !fresh.includes(w);
+                return (
+                  <li key={w.id} className="flex items-center gap-2 px-4 py-2.5">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">
+                        {w.url ? (
+                          <a href={w.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                            {w.title}
+                          </a>
+                        ) : (
+                          w.title
+                        )}
+                      </p>
+                      <p className="truncate text-xs text-body">{[w.price != null ? money(Number(w.price)) : null, siteOf(w.url), w.notes].filter(Boolean).join(" · ")}</p>
+                    </div>
+                    {planned ? (
+                      <span className="text-xs font-semibold text-body">In your list</span>
+                    ) : (
+                      <form action={addFromTheirList}>
+                        <input type="hidden" name="recipient_id" value={r.id} />
+                        <input type="hidden" name="item" value={w.id} />
+                        <input type="hidden" name="back" value={back} />
+                        <Submit className="btn btn-sm btn-secondary">Add</Submit>
+                      </form>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            {fresh.length > 1 && (
+              <form action={addFromTheirList} className="px-4 pb-3 pt-1">
+                <input type="hidden" name="recipient_id" value={r.id} />
+                <input type="hidden" name="back" value={back} />
+                {fresh.map((w) => (
+                  <input key={w.id} type="hidden" name="item" value={w.id} />
+                ))}
+                <Submit className="btn btn-secondary btn-sm w-full">Add all {fresh.length}</Submit>
+              </form>
+            )}
+          </Fold>
+        );
+      })}
+
       <AddGiftForm recipientId={r.id} occasions={personOccasions} current={occ} />
 
       {[
@@ -150,7 +206,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
           {sec.items.length ? (
             <ul className="divide-y divide-sage">
               {sec.items.map((g) => (
-                <GiftRow key={g.id} gift={g} occasionKey={occ.key} back={back} recipientName={r.name} showStatus={sec.items === bought} />
+                <GiftRow key={g.id} gift={g} occasionKey={occ.key} back={back} recipientName={r.name} showStatus={sec.items === bought} ctx={ctx} />
               ))}
             </ul>
           ) : (
@@ -191,4 +247,11 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
       </Fold>
     </main>
   );
+}
+
+/** The lists published by whoever has this person's phone number (empty until that's set up) */
+async function publishedListsFor(recipientId: string): Promise<PublishedList[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("published_lists_for", { p_recipient: recipientId });
+  return error || !Array.isArray(data) ? [] : (data as PublishedList[]);
 }

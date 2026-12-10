@@ -140,3 +140,14 @@ export async function saveSharedList(form: FormData) {
   revalidatePath("/", "layout");
   redirect(`/people/${recipient_id}`);
 }
+
+/** Publish your list to everyone who has your number in their people (or stop) */
+export async function savePublishing(form: FormData) {
+  const { supabase, userId } = await db();
+  const phone = text(form, "phone", 30);
+  const on = form.get("list_published") === "on" && Boolean(phone && phone.replace(/\D/g, "").length >= 7);
+  const { error } = await supabase.from("profiles").update({ phone, list_published: on }).eq("id", userId);
+  if (error) throw new Error(error.message);
+  revalidatePath("/me");
+  revalidatePath("/", "layout");
+}

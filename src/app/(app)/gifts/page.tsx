@@ -25,7 +25,11 @@ export default async function GiftsPage({ searchParams }: PageProps<"/gifts">) {
   );
   const who = (g: Gift) => (g.recipient_id ? data.recipients.find((r) => r.id === g.recipient_id)?.name : data.games.find((x) => x.id === g.game_id)?.name);
   const spend = gifts.filter((g) => g.status !== "idea").reduce((s, g) => s + (g.price ?? 0), 0);
-  const groups = (filter ? [filter] : STATUS_ORDER.filter((s) => s !== "given")).map((s) => ({
+  // "Ordered, on the way" is no longer a step you pick; only show it while older gifts still sit there
+  const steps = STATUS_ORDER.filter((s) => s !== "given" && (s !== "needs_delivery" || gifts.some((g) => g.status === s)));
+  const shared = (g: Gift) => Boolean(g.recipient_id) && data.members.filter((m) => m.recipient_id === g.recipient_id).length > 1;
+  const ctx = (g: Gift) => ({ userId: data.userId, names: data.names, gifts: data.gifts, shared: shared(g) });
+  const groups = (filter ? [filter] : steps).map((s) => ({
     s,
     items: gifts.filter((g) => g.status === s),
   }));
@@ -44,7 +48,7 @@ export default async function GiftsPage({ searchParams }: PageProps<"/gifts">) {
         <Link href={q()} className={`btn btn-sm ${!filter ? "btn-dark" : "bg-glass"}`} aria-current={!filter ? "true" : undefined}>
           All
         </Link>
-        {STATUS_ORDER.filter((s) => s !== "given").map((s) => (
+        {steps.map((s) => (
           <Link key={s} href={q(s)} className={`btn btn-sm ${filter === s ? "btn-dark" : "bg-glass"}`} aria-current={filter === s ? "true" : undefined}>
             {STATUS_SHORT[s]} {gifts.filter((g) => g.status === s).length}
           </Link>
@@ -58,7 +62,7 @@ export default async function GiftsPage({ searchParams }: PageProps<"/gifts">) {
             ) : (
               <ul className="divide-y divide-sage">
                 {items.map((g) => (
-                  <GiftRow key={g.id} gift={g} forWhom={who(g)} occasionKey={occ.key} back={q(filter ?? undefined)} showStatus={false} recipientName={who(g)} />
+                  <GiftRow key={g.id} gift={g} forWhom={who(g)} occasionKey={occ.key} back={q(filter ?? undefined)} showStatus={false} recipientName={who(g)} ctx={ctx(g)} />
                 ))}
               </ul>
             )}

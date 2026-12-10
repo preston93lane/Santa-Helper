@@ -27,6 +27,14 @@ export type Gift = {
   created_by: string | null;
   purchased_by: string | null;
   created_at: string;
+  /** More than one is welcome (bath bombs), versus a single item (a hair dryer) */
+  want_many?: boolean;
+  /** How many are wanted in all; null means any number */
+  want_count?: number | null;
+  /** On a bought gift: the "more than one" idea it was bought from */
+  parent_id?: string | null;
+  /** How many this bought gift covers */
+  quantity?: number;
 };
 
 export type Game = {

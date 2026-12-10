@@ -32,23 +32,23 @@ export function stepOf(s: GiftStatus) {
   return { idea: 1, needs_delivery: 2, needs_wrapping: 3, under_tree: 4, given: 5 }[s];
 }
 
-/** The one-tap next moves offered for each status */
-export function nextMoves(s: GiftStatus): { to: GiftStatus; label: string }[] {
-  switch (s) {
-    case "idea":
-      return [
-        { to: "needs_delivery", label: "Ordered" },
-        { to: "needs_wrapping", label: "Bought" },
-      ];
-    case "needs_delivery":
-      return [{ to: "needs_wrapping", label: "Arrived" }];
-    case "needs_wrapping":
-      return [{ to: "under_tree", label: "Wrapped" }];
-    case "under_tree":
-      return [{ to: "given", label: "Given" }];
-    default:
-      return [];
-  }
+export type Check = { label: string; checked: boolean; to: GiftStatus; disabled: boolean };
+
+/**
+ * The check boxes on a gift row: Bought, then Wrapped (only once bought), then Given (only once wrapped).
+ * Ticking a box moves the gift to that step; unticking moves it back one.
+ * Older "ordered, on the way" gifts count as bought but not yet wrapped.
+ */
+export function checksFor(s: GiftStatus): Check[] {
+  const bought = s !== "idea";
+  const wrapped = s === "under_tree" || s === "given";
+  const given = s === "given";
+  const out: Check[] = [
+    { label: "Bought", checked: bought, to: bought ? "idea" : "needs_wrapping", disabled: wrapped },
+    { label: "Wrapped", checked: wrapped, to: wrapped ? "needs_wrapping" : "under_tree", disabled: !bought || given },
+  ];
+  if (wrapped) out.push({ label: "Given", checked: given, to: given ? "under_tree" : "given", disabled: false });
+  return out;
 }
 
 export const isBought = (s: GiftStatus) => s !== "idea";
