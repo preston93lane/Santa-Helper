@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient, currentUserId } from "@/lib/supabase/server";
 import { parseMoney } from "@/lib/money";
+import { PHOTO_MAX, PHOTO_PATTERN } from "@/lib/photo";
 import type { GiftStatus } from "@/lib/types";
 
 const COLORS = ["#c5edab", "#ffc091", "#bdebff", "#e2f6d5", "#ffe08a", "#f5c6d0"];
@@ -83,7 +84,13 @@ export async function updatePerson(form: FormData) {
   if (!name) return;
   await supabase
     .from("recipients")
-    .update({ name, phone: text(form, "phone", 30), birthday: date(form, "birthday"), anniversary: date(form, "anniversary") })
+    .update({
+      name,
+      phone: text(form, "phone", 30),
+      birthday: date(form, "birthday"),
+      anniversary: date(form, "anniversary"),
+      ...(form.get("remove_photo") ? { photo: null } : {}),
+    })
     .eq("id", id);
   done(`/people/${id}`);
   redirect(`/people/${id}`);
@@ -312,25 +319,49 @@ export async function signOut() {
 // ---------- imports ----------
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-export async function importPeople(people: { name: string; phone: string | null; birthday: string | null; anniversary: string | null }[]) {
+export async function importPeople(people: { name: string; phone: string | null; birthday: string | null; anniversary: string | null; photo?: string | null }[]) {
   const { supabase, userId } = await db();
-  const { count } = await supabase.from("recipients").select("id", { count: "exact", head: true });
-  const rows = people
+  const { data: mine } = await supabase.from("recipients").select("id, name, phone, birthday, anniversary, photo").eq("owner_id", userId);
+  const byName = new Map((mine ?? []).map((r) => [r.name.trim().toLowerCase(), r]));
+  const cleaned = people
     .slice(0, 300)
-    .map((p, i) => ({
-      owner_id: userId,
+    .map((p) => ({
       name: String(p.name ?? "").trim().slice(0, 80),
       phone: p.phone ? String(p.phone).slice(0, 30) : null,
       birthday: p.birthday && ISO.test(p.birthday) ? p.birthday : null,
       anniversary: p.anniversary && ISO.test(p.anniversary) ? p.anniversary : null,
-      color: COLORS[((count ?? 0) + i) % COLORS.length],
+      photo: typeof p.photo === "string" && p.photo.length <= PHOTO_MAX && PHOTO_PATTERN.test(p.photo) ? p.photo : null,
     }))
     .filter((r) => r.name);
-  if (!rows.length) return { added: 0 };
-  const { error } = await supabase.from("recipients").insert(rows);
-  if (error) throw new Error(error.message);
+
+  // Someone already on your list: only fill in what's missing (a photo, a birthday), never add them twice
+  let updated = 0;
+  const fresh: typeof cleaned = [];
+  for (const p of cleaned) {
+    const have = byName.get(p.name.toLowerCase());
+    if (!have) {
+      fresh.push(p);
+      byName.set(p.name.toLowerCase(), { id: "", ...p });
+      continue;
+    }
+    if (!have.id) continue;
+    const patch = Object.fromEntries(
+      (["phone", "birthday", "anniversary", "photo"] as const).filter((k) => p[k] && !have[k]).map((k) => [k, p[k]]),
+    );
+    if (Object.keys(patch).length) {
+      await supabase.from("recipients").update(patch).eq("id", have.id);
+      updated++;
+    }
+  }
+
+  const start = mine?.length ?? 0;
+  const rows = fresh.map((p, i) => ({ ...p, owner_id: userId, color: COLORS[(start + i) % COLORS.length] }));
+  if (rows.length) {
+    const { error } = await supabase.from("recipients").insert(rows);
+    if (error) throw new Error(error.message);
+  }
   done("/", "/occasions");
-  return { added: rows.length };
+  return { added: rows.length, updated };
 }
 
 export async function importIdeas(

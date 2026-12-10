@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { PageHeader } from "@/components/bits";
+import { Avatar, PageHeader } from "@/components/bits";
 import { PersonFields } from "@/components/PersonFields";
 import { deletePerson, leavePerson, resetWishLink, updatePerson } from "@/app/actions";
 import { loadAppData } from "@/lib/data";
@@ -16,6 +16,13 @@ export default async function EditPerson({ params }: PageProps<"/people/[id]/edi
       <form action={updatePerson} className="card mx-4 flex flex-col gap-3 p-5">
         <input type="hidden" name="id" value={r.id} />
         <PersonFields r={r} />
+        {r.photo && (
+          <label className="flex items-center gap-3 text-sm">
+            <Avatar name={r.name} color={r.color} photo={r.photo} size={40} />
+            <input type="checkbox" name="remove_photo" className="h-5 w-5" />
+            Remove photo
+          </label>
+        )}
         <button className="btn btn-primary mt-2">Save</button>
       </form>
       <div className="card mx-4 mt-3 flex flex-col gap-3 p-5">

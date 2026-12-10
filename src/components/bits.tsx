@@ -27,7 +27,20 @@ export function Steps({ status }: { status: GiftStatus }) {
   );
 }
 
-export function Avatar({ name, color, size = 44 }: { name: string; color: string | null; size?: number }) {
+export function Avatar({ name, color, photo, size = 44 }: { name: string; color: string | null; photo?: string | null; size?: number }) {
+  if (photo)
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- small data: URL, nothing to optimize
+      <img
+        src={photo}
+        alt=""
+        aria-hidden="true"
+        width={size}
+        height={size}
+        className="shrink-0 rounded-full object-cover"
+        style={{ width: size, height: size, boxShadow: "0 4px 10px rgba(0,0,0,0.25)" }}
+      />
+    );
   return (
     <div
       aria-hidden="true"

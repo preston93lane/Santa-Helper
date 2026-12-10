@@ -8,6 +8,7 @@ export type Recipient = {
   birthday: string | null;
   anniversary: string | null;
   color: string | null;
+  photo: string | null;
   created_at: string;
 };
 
