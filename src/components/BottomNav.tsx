@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { CalendarIcon, GiftIcon, PeopleIcon } from "./icons";
+import { CalendarIcon, GiftIcon, PeopleIcon, StarIcon } from "./icons";
 
 const TABS = [
   { href: "/", label: "People", Icon: PeopleIcon, match: (p: string) => p === "/" || p.startsWith("/people") || p.startsWith("/games") },
   { href: "/gifts", label: "Gifts", Icon: GiftIcon, match: (p: string) => p.startsWith("/gifts") },
   { href: "/occasions", label: "Occasions", Icon: CalendarIcon, match: (p: string) => p.startsWith("/occasions") },
+  { href: "/me", label: "My list", Icon: StarIcon, match: (p: string) => p.startsWith("/me") },
 ];
 
 export function BottomNav() {
@@ -25,7 +26,7 @@ export function BottomNav() {
           return (
             <Link
               key={href}
-              href={o ? `${href}?o=${encodeURIComponent(o)}` : href}
+              href={o && href !== "/me" ? `${href}?o=${encodeURIComponent(o)}` : href}
               aria-current={active ? "page" : undefined}
               className={`flex min-w-16 flex-col items-center gap-0.5 text-xs font-semibold ${active ? "text-ink" : "text-body"}`}
             >

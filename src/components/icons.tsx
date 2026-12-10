@@ -24,7 +24,12 @@ export const GiftIcon = ({ size, className }: P) => (
     <path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1" />
   </svg>
 );
-export const CalendarIcon = ({ size, className }: P) => (
+export const StarIcon = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
+  </svg>
+);
+export const CalendarIcon =({ size, className }: P) => (
   <svg {...base(size)} className={className}>
     <rect x="3" y="5" width="18" height="16" rx="2" />
     <path d="M3 10h18M8 3v4M16 3v4" />
