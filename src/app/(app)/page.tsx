@@ -9,7 +9,7 @@ import { daysLabel, formatDate, giftInOccasion } from "@/lib/occasions";
 
 export default async function PeoplePage({ searchParams }: PageProps<"/">) {
   const data = await loadAppData();
-  const { o, imported, imported_ideas } = await searchParams;
+  const { o, imported, imported_ideas, updated } = await searchParams;
   const occ = pickOccasion(data, o);
   const inOcc = data.gifts.filter((g) => giftInOccasion(g, occ));
   const listHref = `/occasions/people?o=${encodeURIComponent(occ.key)}`;
@@ -91,7 +91,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
       {(imported || imported_ideas) && (
         <p role="status" className="mx-4 mt-4 rounded-2xl bg-lime-pale px-4 py-3 text-sm font-semibold text-accent">
           {imported
-            ? `Added ${imported} ${imported === "1" ? "person" : "people"} from your contacts.`
+            ? `Added ${imported} ${imported === "1" ? "person" : "people"} from your contacts.${updated ? ` Filled in details for ${updated} already on your list.` : ""}`
             : `Imported ${imported_ideas} gift idea${imported_ideas === "1" ? "" : "s"}.`}
         </p>
       )}
@@ -182,7 +182,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
                         className="flex items-center gap-3 rounded-[18px] border border-white/5 bg-gradient-to-b from-white/[0.07] to-white/[0.02] px-3 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_6px_14px_rgba(0,0,0,0.25)]"
                       >
                         <Link href={`/people/${r.id}${q}`} className="flex min-w-0 flex-1 items-center gap-3">
-                          <Avatar name={r.name} color={r.color} />
+                          <Avatar name={r.name} color={r.color} photo={r.photo} />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-baseline justify-between gap-2">
                               <span className="truncate text-base font-semibold">{r.name}</span>

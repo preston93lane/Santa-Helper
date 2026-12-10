@@ -54,7 +54,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
 
       <section className="card mx-4 flex flex-col gap-3 p-4">
         <div className="flex items-center gap-3">
-          <Avatar name={r.name} color={r.color} size={52} />
+          <Avatar name={r.name} color={r.color} photo={r.photo} size={52} />
           <div className="min-w-0 flex-1 text-sm text-body">
             {[r.birthday && `Birthday ${formatDate(r.birthday)}`, r.anniversary && `Anniversary ${formatDate(r.anniversary)}`].filter(Boolean).join(" · ") ||
               "Add a birthday to plan ahead"}

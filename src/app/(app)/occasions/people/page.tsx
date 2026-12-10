@@ -15,6 +15,7 @@ export default async function OccasionPeople({ searchParams }: PageProps<"/occas
       id: r.id,
       name: r.name,
       color: r.color,
+      photo: r.photo,
       on: isOn(data, r.id, occ),
       gifts: data.gifts.filter((g) => g.recipient_id === r.id && g.occasion_date && giftInOccasion(g, occ)).length,
     }))

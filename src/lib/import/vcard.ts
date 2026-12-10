@@ -5,6 +5,7 @@ export type ImportedContact = {
   phone: string | null;
   birthday: string | null; // YYYY-MM-DD (year 2000 when the card has no year)
   anniversary: string | null;
+  photo: string | null; // data: URL straight from the card (full size; shrunk before saving)
 };
 
 type Prop = { group: string | null; name: string; params: Record<string, string[]>; value: string };
@@ -149,5 +150,17 @@ function toContact(props: Prop[]): ImportedContact | null {
       }
     }
   }
-  return { name: name.slice(0, 80), phone: phone?.slice(0, 30) ?? null, birthday, anniversary };
+  return { name: name.slice(0, 80), phone: phone?.slice(0, 30) ?? null, birthday, anniversary, photo: photoOf(get("PHOTO")[0]) };
+}
+
+/** PHOTO as base64 (vCard 2.1/3.0: ENCODING=b or BASE64, TYPE=JPEG) or a data: URI (vCard 4). Links to the web are skipped. */
+function photoOf(p: Prop | undefined): string | null {
+  if (!p) return null;
+  const v = p.value.replace(/\s+/g, "");
+  if (/^data:image\/(jpeg|jpg|png|gif|webp|heic);base64,/i.test(v)) return v;
+  const enc = p.params.ENCODING ?? [];
+  if (!enc.includes("B") && !enc.includes("BASE64")) return null;
+  if (!/^[A-Za-z0-9+/=]+$/.test(v) || v.length < 16) return null;
+  const type = (p.params.TYPE ?? []).find((t) => /^(JPEG|JPG|PNG|GIF|WEBP|HEIC)$/.test(t))?.toLowerCase() ?? "jpeg";
+  return `data:image/${type === "jpg" ? "jpeg" : type};base64,${v}`;
 }

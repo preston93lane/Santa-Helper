@@ -20,7 +20,7 @@ export default async function ImportContacts() {
             <strong className="text-ink">Android:</strong> Contacts › select people › Share › save the .vcf file.
           </li>
         </ul>
-        <p className="text-body">We keep their name, birthday, anniversary and mobile number. Nothing is added until you choose who to add.</p>
+        <p className="text-body">We keep their name, birthday, anniversary, mobile number and photo. Nothing is added until you choose who to add.</p>
       </section>
       <div className="mx-4 mt-3">
         <ContactImport existing={data.recipients.map((r) => r.name)} />

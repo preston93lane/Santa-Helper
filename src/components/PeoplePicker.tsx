@@ -5,6 +5,8 @@ import { useState, useTransition } from "react";
 import { importPeople } from "@/app/actions";
 import type { ImportedContact } from "@/lib/import/vcard";
 import { formatDate } from "@/lib/occasions";
+import { shrinkPhoto } from "@/lib/photo";
+import { Avatar } from "./bits";
 
 type Row = ImportedContact & { pick: boolean; dup: boolean };
 
@@ -33,8 +35,11 @@ export function PeoplePicker({ contacts, existing }: { contacts: ImportedContact
 
   function save() {
     start(async () => {
-      const res = await importPeople(picked.map(({ name, phone, birthday, anniversary }) => ({ name, phone, birthday, anniversary })));
-      router.push(`/?imported=${res.added}`);
+      const people = await Promise.all(
+        picked.map(async ({ name, phone, birthday, anniversary, photo }) => ({ name, phone, birthday, anniversary, photo: await shrinkPhoto(photo) })),
+      );
+      const res = await importPeople(people);
+      router.push(`/?imported=${res.added}${res.updated ? `&updated=${res.updated}` : ""}`);
     });
   }
 
@@ -60,13 +65,14 @@ export function PeoplePicker({ contacts, existing }: { contacts: ImportedContact
                 onChange={() => setRows(rows.map((x, j) => (j === i ? { ...x, pick: !x.pick } : x)))}
                 className="h-5 w-5 shrink-0 accent-[#f2c94c]"
               />
+              <Avatar name={r.name} color={null} photo={r.photo} size={36} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{r.name}</span>
                 <span className="block text-xs text-body">
-                  {[r.birthday && `Birthday ${formatDate(r.birthday)}`, r.anniversary && `Anniversary ${formatDate(r.anniversary)}`, r.phone && "Mobile number"]
+                  {[r.birthday && `Birthday ${formatDate(r.birthday)}`, r.anniversary && `Anniversary ${formatDate(r.anniversary)}`, r.phone && "Mobile number", r.photo && "Photo"]
                     .filter(Boolean)
                     .join(" · ") || "Name only"}
-                  {r.dup && " · already on your list"}
+                  {r.dup && " · already on your list (tick to fill in anything missing)"}
                 </span>
               </span>
             </label>

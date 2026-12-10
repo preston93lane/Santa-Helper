@@ -8,9 +8,9 @@ const apple = `BEGIN:VCARD\r\nVERSION:3.0\r\nPRODID:-//Apple Inc.//iPhone OS 26.
 const v4 = `BEGIN:VCARD\nVERSION:4.0\nFN:Ana Ruiz\nBDAY:--0704\nANNIVERSARY:20100809\nTEL;TYPE="cell,voice";VALUE=uri:tel:+1-555-555-0101\nEND:VCARD`;
 const v21 = `BEGIN:VCARD\nVERSION:2.1\nN;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:M=C3=BCller;J=C3=BCrgen\nTEL;CELL:5551234\nEND:VCARD`;
 const c = [...parseVCards(apple), ...parseVCards(v4), ...parseVCards(v21)];
-assert.deepEqual(c[0], { name: "Mary Lane", phone: "5551234567", birthday: "2000-03-15", anniversary: "2001-06-12" });
-assert.deepEqual(c[1], { name: "John Smith", phone: "+15552223333", birthday: "1985-11-02", anniversary: null });
-assert.deepEqual(c[2], { name: "Ana Ruiz", phone: "+15555550101", birthday: "2000-07-04", anniversary: "2010-08-09" });
+assert.deepEqual(c[0], { name: "Mary Lane", phone: "5551234567", birthday: "2000-03-15", anniversary: "2001-06-12", photo: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAADabcdefg" });
+assert.deepEqual(c[1], { name: "John Smith", phone: "+15552223333", birthday: "1985-11-02", anniversary: null, photo: null });
+assert.deepEqual(c[2], { name: "Ana Ruiz", phone: "+15555550101", birthday: "2000-07-04", anniversary: "2010-08-09", photo: null });
 assert.equal(c[3].name, "Jürgen Müller");
 
 const md = `---\ntags: gifts\n---\n# Christmas gifts\n\n## Mom\n- [ ] Pottery class $90\n- [Wool slippers](https://example.com/slippers) - size 8\n  - navy or grey\n\n## Dad's list\n* https://www.example.com/grill-tool\n* [[Book Ideas|Mystery novel]]\n\nEmma:\n1. LEGO Botanicals ($60)\n2. Art set — the big one\n`;
@@ -45,4 +45,14 @@ assert.equal(matchPerson("Gifts for Mom", people)?.id, "1");
 assert.equal(matchPerson("emma lane", people)?.id, "3");
 assert.equal(matchPerson("Christmas gifts", people), null);
 
+});
+
+test("contact photos", () => {
+  const v4 = `BEGIN:VCARD\nVERSION:4.0\nFN:Pat\nPHOTO:data:image/png;base64,iVBORw0KGgoAAAANSUhEUg\n AAAAE=\nEND:VCARD`;
+  const v21 = `BEGIN:VCARD\nVERSION:2.1\nFN:Lou\nPHOTO;JPEG;ENCODING=BASE64:/9j/4AAQSkZJRgABAQ\n AAAQ==\nEND:VCARD`;
+  const web = `BEGIN:VCARD\nVERSION:3.0\nFN:Web\nPHOTO;VALUE=uri:https://example.com/a.jpg\nEND:VCARD`;
+  const [a, b, c] = [...parseVCards(v4), ...parseVCards(v21), ...parseVCards(web)];
+  assert.equal(a.photo, "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAE=");
+  assert.equal(b.photo, "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ==");
+  assert.equal(c.photo, null);
 });

@@ -5,9 +5,17 @@ import { PeoplePicker } from "@/components/PeoplePicker";
 import { parseVCards, type ImportedContact } from "@/lib/import/vcard";
 
 // Chrome on Android can open the phone's own contact list (the Contact Picker API). iPhone can't yet.
-type PickedContact = { name?: string[]; tel?: string[] };
-type ContactsManager = { select(props: string[], opts: { multiple: boolean }): Promise<PickedContact[]> };
+type PickedContact = { name?: string[]; tel?: string[]; icon?: Blob[] };
+type ContactsManager = { select(props: string[], opts: { multiple: boolean }): Promise<PickedContact[]>; getProperties?(): Promise<string[]> };
 const contactsApi = () => (typeof navigator !== "undefined" ? (navigator as Navigator & { contacts?: ContactsManager }).contacts : undefined);
+
+const blobToDataUrl = (b: Blob) =>
+  new Promise<string | null>((resolve) => {
+    const r = new FileReader();
+    r.onload = () => resolve(typeof r.result === "string" ? r.result : null);
+    r.onerror = () => resolve(null);
+    r.readAsDataURL(b);
+  });
 
 export function ContactImport({ existing }: { existing: string[] }) {
   const [contacts, setContacts] = useState<ImportedContact[] | null>(null);
@@ -39,11 +47,21 @@ export function ContactImport({ existing }: { existing: string[] }) {
 
   async function pick() {
     try {
-      const picked = (await contactsApi()!.select(["name", "tel"], { multiple: true })) ?? [];
+      const api = contactsApi()!;
+      const offered = (await api.getProperties?.().catch(() => null)) ?? ["name", "tel"];
+      const props = ["name", "tel", ...(offered.includes("icon") ? ["icon"] : [])];
+      const picked = (await api.select(props, { multiple: true })) ?? [];
+      const contacts = await Promise.all(
+        picked.map(async (c) => ({
+          name: (c.name?.[0] ?? "").trim().slice(0, 80),
+          phone: (c.tel?.[0] ?? "").replace(/[^\d+]/g, "").slice(0, 30) || null,
+          birthday: null,
+          anniversary: null,
+          photo: c.icon?.[0] ? await blobToDataUrl(c.icon[0]) : null,
+        })),
+      );
       show(
-        picked
-          .map((c) => ({ name: (c.name?.[0] ?? "").trim().slice(0, 80), phone: (c.tel?.[0] ?? "").replace(/[^\d+]/g, "").slice(0, 30) || null, birthday: null, anniversary: null }))
-          .filter((c) => c.name),
+        contacts.filter((c) => c.name),
         "No one was picked.",
       );
     } catch {
