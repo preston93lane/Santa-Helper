@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 // Remember that a code was sent, so leaving the app to check email doesn't lose the code box
@@ -20,14 +20,17 @@ export function LoginForm({ next }: { next: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [homeScreen, setHomeScreen] = useState(false);
+  // id shared with the email link, so a link opened in Safari can hand its sign-in back here
+  const handoff = useRef<string | null>(null);
 
   useEffect(() => {
     // read browser-only state after mount, so server and client render the same first
     /* eslint-disable react-hooks/set-state-in-effect */
     setHomeScreen(isHomeScreenApp());
     try {
-      const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as { email: string; at: number } | null;
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as { email: string; at: number; h?: string } | null;
       if (saved && Date.now() - saved.at < 60 * 60 * 1000) {
+        handoff.current = saved.h ?? null;
         setEmail(saved.email);
         setSent(true);
       }
@@ -40,9 +43,10 @@ export function LoginForm({ next }: { next: string }) {
     setBusy(true);
     setError(null);
     const supabase = createClient();
+    const h = crypto.randomUUID();
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}&h=${h}` },
     });
     setBusy(false);
     if (error) {
@@ -50,10 +54,43 @@ export function LoginForm({ next }: { next: string }) {
       return;
     }
     try {
-      localStorage.setItem(KEY, JSON.stringify({ email: email.trim(), at: Date.now() }));
+      localStorage.setItem(KEY, JSON.stringify({ email: email.trim(), at: Date.now(), h }));
     } catch {}
+    handoff.current = h;
     setSent(true);
   }
+
+  // While waiting, check whether the email link was opened in Safari and passed its sign-in back
+  useEffect(() => {
+    if (!sent) return;
+    let stop = false;
+    const check = async () => {
+      const h = handoff.current;
+      if (stop || !h || document.visibilityState !== "visible") return;
+      const supabase = createClient();
+      const { data: code } = await supabase.rpc("take_sign_in_handoff", { p_id: h });
+      if (stop || typeof code !== "string" || !code) return;
+      stop = true;
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (error) {
+        setError("That link has expired. Send a new code.");
+        return;
+      }
+      try {
+        localStorage.removeItem(KEY);
+      } catch {}
+      router.replace(next);
+      router.refresh();
+    };
+    check();
+    const timer = window.setInterval(check, 2500);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      stop = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [sent, next, router]);
 
   async function verify(e: React.FormEvent) {
     e.preventDefault();
@@ -89,7 +126,7 @@ export function LoginForm({ next }: { next: string }) {
         <p className="text-sm text-body">
           We sent a sign-in code to <strong className="text-ink">{email}</strong>.
           {homeScreen
-            ? " Type it in below. Email links open in Safari, not this app, so the code is the way to sign in here."
+            ? " Tap the link in the email, then come back here and you’ll be signed in. Or type the code if the email has one."
             : " Type it in below, or tap the link in the email on this device."}
         </p>
         <form onSubmit={verify} className="mt-1 flex flex-col gap-2">
