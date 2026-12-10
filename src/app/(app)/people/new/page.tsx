@@ -7,10 +7,14 @@ export default function NewPerson() {
   return (
     <main>
       <PageHeader title="Add person" back="/" />
+      <Link href="/people/family" className="mx-4 mb-2 flex flex-col gap-0.5 rounded-[24px] bg-lime px-5 py-4 text-ink hover:ring-2 hover:ring-forest">
+        <span className="text-lg font-semibold">Adding the whole family?</span>
+        <span className="text-sm">Text everyone one link and they add their own birthdays and numbers.</span>
+      </Link>
       <div className="mx-4 mb-3 grid grid-cols-2 gap-2">
         <Link href="/people/import" className="card flex flex-col gap-0.5 p-4 hover:ring-2 hover:ring-lime">
           <span className="font-semibold">From contacts</span>
-          <span className="text-xs text-body">Names and birthdays from a .vcf file</span>
+          <span className="text-xs text-body">Pick people or use a contact file</span>
         </Link>
         <Link href="/people/import-notes" className="card flex flex-col gap-0.5 p-4 hover:ring-2 hover:ring-lime">
           <span className="font-semibold">From notes</span>
