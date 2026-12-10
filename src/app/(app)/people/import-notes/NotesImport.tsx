@@ -127,7 +127,7 @@ export function NotesImport({ people }: { people: Person[] }) {
                     checked={it.pick}
                     disabled={!g.target}
                     onChange={() => update(gi, { items: g.items.map((x, j) => (j === ii ? { ...x, pick: !x.pick } : x)) })}
-                    className="mt-0.5 h-5 w-5 shrink-0 accent-[#f2c94c]"
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-[#94dcae]"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{it.title}</span>

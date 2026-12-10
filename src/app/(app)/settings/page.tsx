@@ -22,7 +22,7 @@ export default async function Settings({ searchParams }: PageProps<"/settings">)
         <input id="display_name" name="display_name" className="field" defaultValue={data.profile.display_name ?? ""} maxLength={60} />
         <p className="-mt-1 text-xs text-body">Shown on wish-list texts and to people you plan with.</p>
         <label className="mt-2 flex items-start gap-3">
-          <input type="checkbox" name="budget_enabled" defaultChecked={data.profile.budget_enabled} className="mt-0.5 h-5 w-5 accent-[#f2c94c]" />
+          <input type="checkbox" name="budget_enabled" defaultChecked={data.profile.budget_enabled} className="mt-0.5 h-5 w-5 accent-[#94dcae]" />
           <span>
             <span className="block font-semibold">Track a budget</span>
             <span className="block text-sm text-body">Set a total for each occasion and a max for each person. Spending counts down as you mark gifts bought.</span>

@@ -74,7 +74,7 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
         </div>
       </form>
 
-      <Fold title="On my list" count={items.length} dot="#f2c94c" className="mx-4 mt-3">
+      <Fold title="On my list" count={items.length} dot="#efcd68" className="mx-4 mt-3">
         {items.length ? (
           <ul className="divide-y divide-sage">
             {items.map((w) => (

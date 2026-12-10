@@ -12,7 +12,7 @@ export function GameFields({ g }: { g?: Game }) {
           ].map((k) => (
             <label key={k.v} className="flex cursor-pointer flex-col rounded-2xl border border-line bg-glass p-3 has-[:checked]:border-ink has-[:checked]:bg-lime-pale">
               <span className="flex items-center gap-2 font-semibold">
-                <input type="radio" name="kind" value={k.v} defaultChecked={(g?.kind ?? "secret_santa") === k.v} className="accent-[#f2c94c]" />
+                <input type="radio" name="kind" value={k.v} defaultChecked={(g?.kind ?? "secret_santa") === k.v} className="accent-[#94dcae]" />
                 {k.t}
               </span>
               <span className="text-xs text-body">{k.d}</span>

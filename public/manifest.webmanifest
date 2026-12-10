@@ -3,8 +3,8 @@
   "short_name": "Santa Helper",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b1428",
-  "theme_color": "#0b1428",
+  "background_color": "#0f1613",
+  "theme_color": "#0f1613",
   "icons": [
     {
       "src": "/icon-192.png",

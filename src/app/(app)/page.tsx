@@ -25,13 +25,13 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
   const groups = [
     {
       title: "Need ideas",
-      dot: "#ff8a8d",
+      dot: "#ff9fa7",
       open: true,
       people: people.filter((r) => giftsFor(r.id).length === 0),
     },
     {
       title: "Shopping",
-      dot: "#f2c94c",
+      dot: "#efcd68",
       open: true,
       people: people.filter((r) => {
         const g = giftsFor(r.id);
@@ -40,7 +40,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
     },
     {
       title: "All set",
-      dot: "#6fd39b",
+      dot: "#94dcae",
       open: false,
       people: people.filter((r) => {
         const g = giftsFor(r.id);
@@ -51,24 +51,16 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
 
   return (
     <main>
-      <section className="px-5 pb-2 pt-6">
-        <div className="flex items-center justify-between gap-3">
-          <OccasionPicker occasions={data.occasions} current={occ.key} />
-          <div className="flex items-center gap-1">
-            <span className="whitespace-nowrap text-sm font-semibold text-accent">{daysLabel(occ.daysAway)}</span>
-            <Link href="/settings" aria-label="Settings" className="flex h-11 w-11 items-center justify-center rounded-full bg-glass text-ink">
-              <GearIcon />
-            </Link>
-          </div>
-        </div>
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <h1 className="display text-[42px]">My people</h1>
-          <Link href="/people/new" className="btn btn-primary">
-            <PlusIcon size={16} /> Add
+      <section className="px-3.5 pb-2 pt-4">
+        <div className="flex items-center gap-2.5">
+          <OccasionPicker occasions={data.occasions} current={occ.key} daysLabel={daysLabel(occ.daysAway)} />
+          <Link href="/settings" aria-label="Settings" className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-sage text-ink">
+            <GearIcon />
           </Link>
         </div>
+        <h1 className="display mx-1.5 mt-5 text-[34px]">My people</h1>
         {budgetOn && (
-          <div className="mt-4">
+          <div className="mx-1.5 mt-4">
             {total != null ? (
               <>
                 <div className="mb-2 flex justify-between text-sm">
@@ -95,36 +87,20 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
             : `Imported ${imported_ideas} gift idea${imported_ideas === "1" ? "" : "s"}.`}
         </p>
       )}
-      <div className="grid grid-cols-3 gap-2 px-4 pt-4">
+      <nav aria-label="Gift status" className="flex flex-wrap gap-2 px-4 pt-3">
         {[
-          {
-            n: count("needs_delivery"),
-            label: "Needs delivery",
-            c: "text-delivery",
-            s: "needs_delivery",
-          },
-          {
-            n: count("needs_wrapping"),
-            label: "Needs wrapping",
-            c: "text-wrap",
-            s: "needs_wrapping",
-          },
-          {
-            n: count("under_tree"),
-            label: "Under the tree",
-            c: "text-tree",
-            s: "under_tree",
-          },
+          { n: count("needs_delivery"), label: "to arrive", c: "bg-delivery-bg text-delivery", s: "needs_delivery" },
+          { n: count("needs_wrapping"), label: "to wrap", c: "bg-wrap-bg text-wrap", s: "needs_wrapping" },
+          { n: count("under_tree"), label: "under the tree", c: "bg-tree-bg text-tree", s: "under_tree" },
         ].map((t) => (
-          <Link key={t.s} href={`/gifts${q}&s=${t.s}`} className="card rounded-[20px] px-3 py-3 transition-transform hover:ring-2 hover:ring-lime/60 active:scale-[0.97]">
-            <div className={`font-display text-[26px] font-bold ${t.c}`}>{t.n}</div>
-            <div className="text-xs text-body">{t.label}</div>
+          <Link key={t.s} href={`/gifts${q}&s=${t.s}`} className={`flex h-9 items-center rounded-full px-3.5 text-sm font-semibold ${t.c}`}>
+            {t.n} {t.label}
           </Link>
         ))}
-      </div>
+      </nav>
 
       {hasGuestList(occ) && data.recipients.length > 0 && (
-        <div className="flex items-center justify-between px-5 pt-3 text-sm">
+        <div className="flex items-center justify-between px-5 pt-4 text-sm">
           <span className="text-body">
             {people.length} of {data.recipients.length} people on the {occ.label} list
           </span>
@@ -162,12 +138,12 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
           )}
         </ul>
       )}
-      <div className="flex flex-col gap-3 px-4 pt-3">
+      <div className="flex flex-col gap-1 px-3 pt-1">
         {groups.map(
           (grp) =>
             grp.people.length > 0 && (
-              <Fold key={grp.title} title={grp.title} count={grp.people.length} dot={grp.dot} open={grp.open}>
-                <ul className="flex flex-col gap-2 px-2.5 pb-2.5">
+              <Fold key={grp.title} plain title={grp.title} count={grp.people.length} dot={grp.dot} open={grp.open}>
+                <ul className="stack">
                   {grp.people.map((r) => {
                     const gifts = inOcc.filter((g) => g.recipient_id === r.id);
                     const bought = gifts.filter((g) => g.status !== "idea").length;
@@ -177,10 +153,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
                     const shared = coPlanners(data, r.id);
                     const pct = budgetOn && max ? (mine / max) * 100 : gifts.length ? (bought / gifts.length) * 100 : 0;
                     return (
-                      <li
-                        key={r.id}
-                        className="flex items-center gap-3 rounded-[18px] border border-white/5 bg-gradient-to-b from-white/[0.07] to-white/[0.02] px-3 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_6px_14px_rgba(0,0,0,0.25)]"
-                      >
+                      <li key={r.id} className="flex items-center gap-3 py-3 pl-4 pr-2">
                         <Link href={`/people/${r.id}${q}`} className="flex min-w-0 flex-1 items-center gap-3">
                           <Avatar name={r.name} color={r.color} photo={r.photo} />
                           <div className="min-w-0 flex-1">
@@ -190,18 +163,20 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
                                 {budgetOn && max ? `${money(mine)} / ${money(max)}` : gifts.length ? `${bought} of ${gifts.length} bought` : "No ideas yet"}
                               </span>
                             </div>
-                            <div className="mt-1.5">
-                              <Bar pct={pct} fill={budgetOn && max && mine > max ? "bg-delivery" : "bg-accent"} />
-                            </div>
+                            {gifts.length > 0 && (
+                              <div className="mt-1.5">
+                                <Bar pct={pct} fill={budgetOn && max && mine > max ? "bg-delivery" : "bg-accent"} />
+                              </div>
+                            )}
                             <div className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
                               {budgetOn && max ? <span className="text-body">{gifts.length ? `${bought} of ${gifts.length} bought` : "No ideas yet"}</span> : null}
                               {fresh > 0 && (
-                                <span className="rounded-full bg-lime px-2 py-0.5 font-semibold text-night">
+                                <span className="rounded-full bg-lime-pale px-2 py-0.5 font-semibold text-accent">
                                   {fresh} new from {r.name}
                                 </span>
                               )}
                               {shared.length > 0 && (
-                                <span className="rounded-full bg-lime-pale px-2 py-0.5 font-semibold text-accent">Shared with {shared.join(", ")}</span>
+                                <span className="rounded-full bg-sage px-2 py-0.5 font-semibold text-body">Shared with {shared.join(", ")}</span>
                               )}
                             </div>
                           </div>
@@ -216,7 +191,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
         )}
       </div>
 
-      <Fold title="Gift games" count={data.games.length} open={data.games.length > 0} className="mx-4 mt-3">
+      <Fold title="Gift games" count={data.games.length} open={data.games.length > 0} className="mx-3 mt-4">
         <div className="flex items-center justify-between px-4">
           <p className="text-sm text-body">Secret Santa and White Elephant</p>
           <Link href="/games/new" className="btn btn-secondary btn-sm">
@@ -251,6 +226,12 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
           </ul>
         )}
       </Fold>
+
+      <div className="pointer-events-none sticky bottom-3 mt-4 flex justify-end px-4">
+        <Link href="/people/new" className="pointer-events-auto flex h-14 items-center gap-2.5 rounded-[18px] bg-tonal pl-4 pr-5 font-semibold text-tonal-ink shadow-[0_4px_10px_rgba(0,0,0,0.35)]">
+          <PlusIcon size={20} /> Add person
+        </Link>
+      </div>
     </main>
   );
 }

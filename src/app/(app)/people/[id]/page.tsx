@@ -128,19 +128,19 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
       {[
         {
           title: `${r.name}’s wish list`,
-          dot: "#ff8a8d",
+          dot: "#ff9fa7",
           items: theirs,
           empty: `Nothing yet. Text ${r.name} the link and what they add shows up here.`,
         },
         {
           title: "Your ideas",
-          dot: "#f2c94c",
+          dot: "#efcd68",
           items: ideas,
           empty: "Jot down ideas as they come to you.",
         },
         {
           title: `Bought for ${occ.label}`,
-          dot: "#6fd39b",
+          dot: "#94dcae",
           items: bought,
           empty: "Nothing bought yet.",
         },

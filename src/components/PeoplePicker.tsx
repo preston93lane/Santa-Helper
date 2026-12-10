@@ -63,7 +63,7 @@ export function PeoplePicker({ contacts, existing }: { contacts: ImportedContact
                 type="checkbox"
                 checked={r.pick}
                 onChange={() => setRows(rows.map((x, j) => (j === i ? { ...x, pick: !x.pick } : x)))}
-                className="h-5 w-5 shrink-0 accent-[#f2c94c]"
+                className="h-5 w-5 shrink-0 accent-[#94dcae]"
               />
               <Avatar name={r.name} color={null} photo={r.photo} size={36} />
               <span className="min-w-0 flex-1">

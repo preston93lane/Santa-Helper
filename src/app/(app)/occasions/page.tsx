@@ -53,11 +53,11 @@ export default async function OccasionsPage({ searchParams }: PageProps<"/occasi
                 aria-current={active ? "true" : undefined}
                 className={`flex h-full w-40 flex-col gap-1 rounded-[24px] p-4 ${active ? "btn-primary" : "card"}`}
               >
-                <span className={`text-xs font-semibold uppercase ${active ? "text-night/70" : "text-accent"}`}>
+                <span className={`text-xs font-semibold uppercase ${active ? "text-tonal-ink/80" : "text-accent"}`}>
                   {formatDate(o.date)} · {daysLabel(o.daysAway)}
                 </span>
                 <span className="font-display text-lg font-bold leading-tight">{o.label}</span>
-                <span className={`text-xs ${active ? "text-night/70" : "text-body"}`}>{g.length} bought</span>
+                <span className={`text-xs ${active ? "text-tonal-ink/80" : "text-body"}`}>{g.length} bought</span>
               </Link>
             </li>
           );
@@ -144,7 +144,7 @@ export default async function OccasionsPage({ searchParams }: PageProps<"/occasi
           <label className="label" htmlFor="odate">Date</label>
           <input id="odate" name="occasion_date" type="date" className="field" required />
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="repeats" defaultChecked className="h-5 w-5 accent-[#f2c94c]" /> Every year
+            <input type="checkbox" name="repeats" defaultChecked className="h-5 w-5 accent-[#94dcae]" /> Every year
           </label>
           <button className="btn btn-primary">Add occasion</button>
         </form>

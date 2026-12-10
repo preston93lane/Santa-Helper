@@ -8,11 +8,11 @@ import { STATUS_LABEL, STATUS_ORDER, STATUS_SHORT } from "@/lib/status";
 import type { Gift, GiftStatus } from "@/lib/types";
 
 const DOT: Record<GiftStatus, string> = {
-  idea: "#a9b4d0",
-  needs_delivery: "#ffb35c",
-  needs_wrapping: "#7cc4ff",
-  under_tree: "#6fd39b",
-  given: "#f2c94c",
+  idea: "#a3b5aa",
+  needs_delivery: "#f0b46a",
+  needs_wrapping: "#8cc8f0",
+  under_tree: "#94dcae",
+  given: "#efcd68",
 };
 
 export default async function GiftsPage({ searchParams }: PageProps<"/gifts">) {
