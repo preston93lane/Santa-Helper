@@ -1,3 +1,4 @@
+import { Submit } from "@/components/Submit";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/bits";
 import { deleteGift, updateGift } from "@/app/actions";
@@ -58,12 +59,12 @@ export default async function EditGift({ params, searchParams }: PageProps<"/gif
         )}
         <label className="label" htmlFor="notes">Notes</label>
         <textarea id="notes" name="notes" className="field" defaultValue={gift.notes ?? ""} maxLength={1000} placeholder="Size, color, where to buy…" />
-        <button className="btn btn-primary mt-2">Save</button>
+        <Submit className="btn btn-primary mt-2">Save</Submit>
       </form>
       <form action={deleteGift} className="mx-4 mt-3">
         <input type="hidden" name="id" value={gift.id} />
         <input type="hidden" name="back" value={back} />
-        <button className="btn w-full text-danger">Delete gift</button>
+        <Submit className="btn w-full text-danger">Delete gift</Submit>
       </form>
     </main>
   );

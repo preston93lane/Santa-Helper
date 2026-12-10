@@ -1,3 +1,4 @@
+import { Submit } from "@/components/Submit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddGiftForm } from "@/components/AddGiftForm";
@@ -90,7 +91,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
                   <input type="hidden" name="label" value={skipLabel(o) ?? o.label} />
                   <input type="hidden" name="included" value={on ? "0" : "1"} />
                   <input type="hidden" name="back" value={back} />
-                  <button className={`btn btn-sm ${on ? "bg-glass" : "btn-primary"}`}>{on ? (own ? "Skip" : "Remove") : own ? "Bring back" : "Add"}</button>
+                  <Submit className={`btn btn-sm ${on ? "bg-glass" : "btn-primary"}`}>{on ? (own ? "Skip" : "Remove") : own ? "Bring back" : "Add"}</Submit>
                 </form>
               </li>
             );
@@ -118,7 +119,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
               Max to spend on {r.name}
             </label>
             <input id="max" name="max" className="field" inputMode="decimal" placeholder="Max to spend, e.g. $150" defaultValue={max ?? ""} />
-            <button className="btn btn-secondary">Save</button>
+            <Submit className="btn btn-secondary">Save</Submit>
           </div>
         </form>
       )}
@@ -178,7 +179,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
                     <form action={removeCoPlanner}>
                       <input type="hidden" name="id" value={r.id} />
                       <input type="hidden" name="user_id" value={m.user_id} />
-                      <button className="btn btn-sm bg-glass">Remove</button>
+                      <Submit className="btn btn-sm bg-glass">Remove</Submit>
                     </form>
                   )}
                 </li>

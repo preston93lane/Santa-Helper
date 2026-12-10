@@ -1,3 +1,4 @@
+import { Submit } from "@/components/Submit";
 import Link from "next/link";
 import { PageHeader } from "@/components/bits";
 import { PersonFields } from "@/components/PersonFields";
@@ -23,7 +24,7 @@ export default function NewPerson() {
       </div>
       <form action={addPerson} className="card mx-4 flex flex-col gap-3 p-5">
         <PersonFields />
-        <button className="btn btn-primary mt-2">Add person</button>
+        <Submit className="btn btn-primary mt-2">Add person</Submit>
       </form>
     </main>
   );

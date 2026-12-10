@@ -1,3 +1,4 @@
+import { Submit } from "@/components/Submit";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { saveSharedList } from "@/app/mylist-actions";
@@ -69,7 +70,7 @@ export default async function SharedListPage({ params }: PageProps<"/w/[token]">
               </option>
             ))}
           </select>
-          <button className="btn btn-primary">Save to their list</button>
+          <Submit className="btn btn-primary">Save to their list</Submit>
         </form>
       ) : (
         <section className="card p-5">

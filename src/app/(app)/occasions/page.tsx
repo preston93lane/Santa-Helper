@@ -1,3 +1,4 @@
+import { Submit } from "@/components/Submit";
 import Link from "next/link";
 import { Bar, Steps, StatusPill } from "@/components/bits";
 import { PlusIcon } from "@/components/icons";
@@ -79,7 +80,7 @@ export default async function OccasionsPage({ searchParams }: PageProps<"/occasi
               <input type="hidden" name="label" value={skipLabel(occ)!} />
               <input type="hidden" name="included" value="0" />
               <input type="hidden" name="back" value="/occasions" />
-              <button className="btn btn-sm bg-glass">Not getting a gift? Skip this {occ.kind}</button>
+              <Submit className="btn btn-sm bg-glass">Not getting a gift? Skip this {occ.kind}</Submit>
             </form>
           )}
         </div>
@@ -128,7 +129,7 @@ export default async function OccasionsPage({ searchParams }: PageProps<"/occasi
                     <input type="hidden" name="label" value={skipLabel(o)!} />
                     <input type="hidden" name="included" value="1" />
                     <input type="hidden" name="back" value={`/occasions?o=${encodeURIComponent(o.key)}`} />
-                    <button className="btn btn-sm btn-primary">Bring back</button>
+                    <Submit className="btn btn-sm btn-primary">Bring back</Submit>
                   </form>
                 </li>
               ))}
@@ -146,7 +147,7 @@ export default async function OccasionsPage({ searchParams }: PageProps<"/occasi
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="repeats" defaultChecked className="h-5 w-5 accent-[#94dcae]" /> Every year
           </label>
-          <button className="btn btn-primary">Add occasion</button>
+          <Submit className="btn btn-primary">Add occasion</Submit>
         </form>
       </section>
     </main>

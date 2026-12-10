@@ -1,3 +1,4 @@
+import { Submit } from "@/components/Submit";
 import { notFound } from "next/navigation";
 import { Avatar, PageHeader } from "@/components/bits";
 import { PersonFields } from "@/components/PersonFields";
@@ -23,19 +24,19 @@ export default async function EditPerson({ params }: PageProps<"/people/[id]/edi
             Remove photo
           </label>
         )}
-        <button className="btn btn-primary mt-2">Save</button>
+        <Submit className="btn btn-primary mt-2">Save</Submit>
       </form>
       <div className="card mx-4 mt-3 flex flex-col gap-3 p-5">
         <h2 className="font-semibold">Wish-list link</h2>
         <p className="text-sm text-body">If the link got passed around, turn it off. The next text you send makes a new one. Things {r.name} already added stay.</p>
         <form action={resetWishLink}>
           <input type="hidden" name="id" value={r.id} />
-          <button className="btn btn-outline w-full">Turn off the old link</button>
+          <Submit className="btn btn-outline w-full">Turn off the old link</Submit>
         </form>
       </div>
       <form action={owner ? deletePerson : leavePerson} className="mx-4 mt-3">
         <input type="hidden" name="id" value={r.id} />
-        <button className="btn w-full text-danger">{owner ? `Delete ${r.name} and all their gifts` : `Stop planning ${r.name} with others`}</button>
+        <Submit className="btn w-full text-danger">{owner ? `Delete ${r.name} and all their gifts` : `Stop planning ${r.name} with others`}</Submit>
       </form>
     </main>
   );

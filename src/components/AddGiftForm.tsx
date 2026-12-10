@@ -1,3 +1,4 @@
+import { Submit } from "@/components/Submit";
 import { addGift } from "@/app/actions";
 import type { Occasion } from "@/lib/occasions";
 import { formatDate } from "@/lib/occasions";
@@ -58,7 +59,7 @@ export function AddGiftForm({
         {gameId && current && <input type="hidden" name="occasion" value={current.key} />}
         <label className="label" htmlFor="g-notes">Notes</label>
         <textarea id="g-notes" name="notes" className="field" maxLength={1000} placeholder="Size, color, where to buy…" />
-        <button className="btn btn-primary">Save gift</button>
+        <Submit className="btn btn-primary">Save gift</Submit>
       </form>
     </details>
   );
