@@ -1,3 +1,4 @@
+import { Submit } from "@/components/Submit";
 import Link from "next/link";
 import { acceptInvite } from "@/app/actions";
 import { createClient, currentUserId } from "@/lib/supabase/server";
@@ -23,7 +24,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
       {userId ? (
         <form action={acceptInvite}>
           <input type="hidden" name="token" value={token} />
-          <button className="btn btn-primary w-full">Join</button>
+          <Submit className="btn btn-primary w-full">Join</Submit>
         </form>
       ) : (
         <Link href={`/login?next=${encodeURIComponent(`/invite/${token}`)}`} className="btn btn-primary w-full">

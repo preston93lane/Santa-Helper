@@ -1,3 +1,4 @@
+import { Submit } from "@/components/Submit";
 import Link from "next/link";
 import { PageHeader, Fold } from "@/components/bits";
 import { addMyWish, newMyListLink, removeMyWish, updateMyWish } from "@/app/mylist-actions";
@@ -65,7 +66,7 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
           </div>
         </div>
         <div className="flex gap-2">
-          <button className="btn btn-primary flex-1">{editing ? "Save" : "Add to my list"}</button>
+          <Submit className="btn btn-primary flex-1">{editing ? "Save" : "Add to my list"}</Submit>
           {editing && (
             <Link href="/me" className="btn btn-secondary">
               Cancel
@@ -87,9 +88,9 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
                 </Link>
                 <form action={removeMyWish}>
                   <input type="hidden" name="id" value={w.id} />
-                  <button className="btn btn-sm btn-secondary" aria-label={`Remove ${w.title}`}>
+                  <Submit className="btn btn-sm btn-secondary" aria-label={`Remove ${w.title}`}>
                     Remove
-                  </button>
+                  </Submit>
                 </form>
               </li>
             ))}
@@ -102,7 +103,7 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
       {share && (
         <form action={newMyListLink} className="mx-4 mt-3 flex items-center justify-between gap-2 px-1 text-xs text-body">
           <span>Shared a link you want to turn off?</span>
-          <button className="font-semibold text-accent underline">Make a new link</button>
+          <Submit className="font-semibold text-accent underline">Make a new link</Submit>
         </form>
       )}
     </main>

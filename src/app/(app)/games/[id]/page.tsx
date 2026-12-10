@@ -1,3 +1,4 @@
+import { Submit } from "@/components/Submit";
 import { notFound } from "next/navigation";
 import { AddGiftForm } from "@/components/AddGiftForm";
 import { PageHeader } from "@/components/bits";
@@ -53,12 +54,12 @@ export default async function GamePage({ params }: PageProps<"/games/[id]">) {
         <form action={saveGame} className="mt-3 flex flex-col gap-3">
           <input type="hidden" name="id" value={g.id} />
           <GameFields g={g} />
-          <button className="btn btn-primary">Save</button>
+          <Submit className="btn btn-primary">Save</Submit>
         </form>
       </details>
       <form action={deleteGame} className="mx-4 mt-3">
         <input type="hidden" name="id" value={g.id} />
-        <button className="btn w-full text-danger">Delete game</button>
+        <Submit className="btn w-full text-danger">Delete game</Submit>
       </form>
     </main>
   );

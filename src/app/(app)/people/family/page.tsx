@@ -1,3 +1,4 @@
+import { Submit } from "@/components/Submit";
 import Link from "next/link";
 import { PageHeader } from "@/components/bits";
 import { resetFamilyLink } from "@/app/family-actions";
@@ -32,7 +33,7 @@ export default function AddFamily() {
         <p className="mt-2">Anyone with the old link can’t use it any more. The next time you send it, a new link is made.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <form action={resetFamilyLink}>
-            <button className="btn btn-secondary btn-sm">New share link</button>
+            <Submit className="btn btn-secondary btn-sm">New share link</Submit>
           </form>
         </div>
       </details>

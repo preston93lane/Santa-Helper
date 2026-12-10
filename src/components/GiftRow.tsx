@@ -1,3 +1,4 @@
+import { Submit } from "@/components/Submit";
 import Link from "next/link";
 import { setGiftStatus } from "@/app/actions";
 import { money } from "@/lib/money";
@@ -53,7 +54,7 @@ export function GiftRow({
             <input type="hidden" name="to" value={m.to} />
             <input type="hidden" name="back" value={back} />
             {occasionKey && <input type="hidden" name="occasion" value={occasionKey} />}
-            <button className={`btn btn-sm w-full ${i === 0 && gift.status !== "idea" ? "btn-primary" : "btn-secondary"}`}>{m.label}</button>
+            <Submit className={`btn btn-sm w-full ${i === 0 && gift.status !== "idea" ? "btn-primary" : "btn-secondary"}`}>{m.label}</Submit>
           </form>
         ))}
       </div>

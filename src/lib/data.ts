@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient, currentUserId } from "./supabase/server";
 import { upcomingOccasions, type Occasion } from "./occasions";
 import type { CustomOccasion, Game, Gift, Profile, Recipient } from "./types";
@@ -21,13 +22,16 @@ export type AppData = {
   occasionPeople: Record<string, boolean>; // `${recipientId}|${occasionLabel}` -> on the list?
 };
 
-export async function loadAppData(): Promise<AppData> {
+/** Everything the signed-in pages show, in one parallel burst. Cached per request. */
+export const loadAppData = cache(async function loadAppData(): Promise<AppData> {
   const supabase = await createClient();
   const userId = await currentUserId(supabase);
   if (!userId) throw new Error("Not signed in");
 
-  const [profile, recipients, members, gifts, games, custom, ob, rb, op] = await Promise.all([
-    supabase.from("profiles").select("id, display_name, budget_enabled").eq("id", userId).maybeSingle(),
+  // Row security returns your own profile plus the people you co-plan with, so one query
+  // covers both your settings and their names (this used to be a second, sequential trip).
+  const [profiles, recipients, members, gifts, games, custom, ob, rb, op] = await Promise.all([
+    supabase.from("profiles").select("id, display_name, budget_enabled"),
     supabase.from("recipients").select("*").order("created_at"),
     supabase.from("recipient_members").select("recipient_id, user_id, role"),
     supabase.from("gifts").select("*").order("created_at"),
@@ -39,12 +43,10 @@ export async function loadAppData(): Promise<AppData> {
   ]);
 
   const memberRows = (members.data ?? []) as Member[];
-  const otherIds = [...new Set(memberRows.map((m) => m.user_id))];
-  const { data: profs } = otherIds.length
-    ? await supabase.from("profiles").select("id, display_name").in("id", otherIds)
-    : { data: [] as { id: string; display_name: string | null }[] };
+  const profileRows = (profiles.data ?? []) as Profile[];
   const names: Record<string, string> = {};
-  for (const p of profs ?? []) names[p.id] = p.display_name ?? "Someone";
+  for (const p of profileRows) names[p.id] = p.display_name ?? "Someone";
+  const profile = profileRows.find((p) => p.id === userId);
 
   const recipientRows = (recipients.data ?? []) as Recipient[];
   const gameRows = ((games.data ?? []) as Game[]).map((g) => ({ ...g, price_limit: g.price_limit == null ? null : Number(g.price_limit) }));
@@ -63,7 +65,7 @@ export async function loadAppData(): Promise<AppData> {
   return {
     userId,
     loadedAt: Date.now(),
-    profile: (profile.data as Profile) ?? { id: userId, display_name: null, budget_enabled: false },
+    profile: profile ?? { id: userId, display_name: null, budget_enabled: false },
     recipients: recipientRows,
     members: memberRows,
     names,
@@ -76,7 +78,7 @@ export async function loadAppData(): Promise<AppData> {
     recipientBudgets: Object.fromEntries((rb.data ?? []).map((r) => [`${r.recipient_id}|${r.occasion_key}`, Number(r.max_amount)])),
     occasionPeople,
   };
-}
+});
 
 /** Picks the occasion from ?o=, else the next one coming up */
 export function pickOccasion(data: AppData, key?: string | string[]) {

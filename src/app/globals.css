@@ -182,3 +182,53 @@ details.fold[open] > summary .fold-chev {
   letter-spacing: 0.05em;
   color: var(--color-body);
 }
+
+/* ---------- snappy taps ---------- */
+/* No double-tap-zoom wait and no grey iOS flash on taps */
+a,
+button,
+summary,
+label,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A tapped submit button shows it's working right away */
+.btn.is-pending {
+  opacity: 0.6;
+  cursor: progress;
+}
+.btn.is-pending::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: btn-spin 0.7s linear infinite;
+}
+@keyframes btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Placeholder blocks while a page loads */
+.skel {
+  background: var(--color-sage);
+  border-radius: 16px;
+  animation: skel-pulse 1.2s ease-in-out infinite;
+}
+@keyframes skel-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn.is-pending::after,
+  .skel {
+    animation: none;
+  }
+}

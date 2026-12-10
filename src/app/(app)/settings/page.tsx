@@ -1,3 +1,4 @@
+import { Submit } from "@/components/Submit";
 import { PageHeader } from "@/components/bits";
 import { deleteOccasion, saveOccasionBudget, saveSettings, signOut } from "@/app/actions";
 import { loadAppData, pickOccasion } from "@/lib/data";
@@ -28,7 +29,7 @@ export default async function Settings({ searchParams }: PageProps<"/settings">)
             <span className="block text-sm text-body">Set a total for each occasion and a max for each person. Spending counts down as you mark gifts bought.</span>
           </span>
         </label>
-        <button className="btn btn-primary mt-2">Save</button>
+        <Submit className="btn btn-primary mt-2">Save</Submit>
       </form>
 
       {data.profile.budget_enabled && (
@@ -48,7 +49,7 @@ export default async function Settings({ searchParams }: PageProps<"/settings">)
                       </label>
                       <input id={`b-${o.key}`} name="total" className="field" inputMode="decimal" placeholder="No budget" defaultValue={data.occasionBudgets[o.key] ?? ""} />
                     </div>
-                    <button className="btn btn-secondary">Save</button>
+                    <Submit className="btn btn-secondary">Save</Submit>
                   </form>
                 </li>
               ))}
@@ -69,7 +70,7 @@ export default async function Settings({ searchParams }: PageProps<"/settings">)
                 </span>
                 <form action={deleteOccasion}>
                   <input type="hidden" name="id" value={c.id} />
-                  <button className="btn btn-sm text-danger">Remove</button>
+                  <Submit className="btn btn-sm text-danger">Remove</Submit>
                 </form>
               </li>
             ))}
@@ -78,7 +79,7 @@ export default async function Settings({ searchParams }: PageProps<"/settings">)
       )}
 
       <form action={signOut} className="mx-4 mt-3">
-        <button className="btn btn-outline w-full">Sign out</button>
+        <Submit className="btn btn-outline w-full">Sign out</Submit>
       </form>
     </main>
   );
