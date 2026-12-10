@@ -1,3 +1,4 @@
-# Used by the Supabase GitHub integration. Only migrations deploy to production;
-# other settings here apply to local development only.
+# Used by the Supabase GitHub integration. Only migrations deploy to production.
+# The sign-in email lives in supabase/templates/magic_link.html; paste it into
+# Dashboard > Authentication > Emails (Magic Link and Confirm signup) by hand.
 project_id = "santa-helper"
