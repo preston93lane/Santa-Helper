@@ -35,7 +35,7 @@ export default async function OccasionsPage({ searchParams }: PageProps<"/occasi
   }
 
   return (
-    <main className="min-h-dvh bg-forest">
+    <main className="-mb-6 flex-1 bg-forest pb-6">
       <header className="flex items-center justify-between px-5 pb-2 pt-6">
         <h1 className="display text-[44px] text-lime">Coming up</h1>
         <a href="#add-occasion" aria-label="Add an occasion" className="flex h-11 w-11 items-center justify-center rounded-full bg-forest-2 text-white">

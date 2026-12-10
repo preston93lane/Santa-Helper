@@ -24,7 +24,7 @@ export function TextButton({
     start(async () => {
       const link = await wishLinkFor(recipientId);
       const first = name.trim().split(/\s+/)[0] || name;
-      const body = `Hi ${first}! I’m using an app to keep track of Christmas gifts this year. Could you open the link below and add a few gift ideas for yourself? Links or quick notes both work, and it only takes a minute. And if you’d like to use the app for your own gift lists, you can make a free account from the same page.\n\n${link}`;
+      const body = `Hi ${first}! I’m using an app to keep track of Christmas gifts this year. Could you open the link below and add a few gift ideas for yourself? Links or quick notes both work, and it only takes a minute.\n\n${link}`;
       const isPhone = /iPhone|iPad|Android/i.test(navigator.userAgent);
       if (isPhone) {
         // "?&body=" works on both iOS and Android

@@ -86,7 +86,7 @@ export function GuestList({ label, people, back }: { label: string; people: P[];
           {error}
         </p>
       )}
-      <div className="sticky bottom-24 z-10">
+      <div className="sticky bottom-4 z-10">
         <button type="button" onClick={save} disabled={pending} className="btn btn-primary w-full shadow-lg">
           {pending ? "Saving…" : "Save list"}
         </button>
