@@ -1,0 +1,3 @@
+# Used by the Supabase GitHub integration. Only migrations deploy to production;
+# other settings here apply to local development only.
+project_id = "santa-helper"
