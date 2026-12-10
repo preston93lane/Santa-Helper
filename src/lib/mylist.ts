@@ -2,6 +2,15 @@ import { money } from "./money";
 
 export type MyWish = { id: string; title: string; url: string | null; notes: string | null; price: number | null };
 
+/** Someone's own list, published to people who have their number */
+export type PublishedList = { name: string; items: MyWish[] };
+
+/** Is this wish already among the gifts you track for them? (same link, or same name) */
+export function alreadyPlanned(w: Pick<MyWish, "title" | "url">, gifts: { title: string; url: string | null }[]) {
+  const t = w.title.trim().toLowerCase();
+  return gifts.some((g) => (w.url && g.url === w.url) || g.title.trim().toLowerCase() === t);
+}
+
 export function siteOf(u: string | null) {
   if (!u) return null;
   try {

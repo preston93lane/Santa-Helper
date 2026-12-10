@@ -92,7 +92,9 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
           { n: count("needs_delivery"), label: "to arrive", c: "bg-delivery-bg text-delivery", s: "needs_delivery" },
           { n: count("needs_wrapping"), label: "to wrap", c: "bg-wrap-bg text-wrap", s: "needs_wrapping" },
           { n: count("under_tree"), label: "under the tree", c: "bg-tree-bg text-tree", s: "under_tree" },
-        ].map((t) => (
+        ]
+          .filter((t) => t.s !== "needs_delivery" || t.n > 0)
+          .map((t) => (
           <Link key={t.s} href={`/gifts${q}&s=${t.s}`} className={`flex h-9 items-center rounded-full px-3.5 text-sm font-semibold ${t.c}`}>
             {t.n} {t.label}
           </Link>

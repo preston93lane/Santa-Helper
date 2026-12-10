@@ -1,12 +1,33 @@
 import { Submit } from "@/components/Submit";
 import Link from "next/link";
 import { setGiftStatus } from "@/app/actions";
+import { buyerOf, buyersText, manySummary } from "@/lib/buyers";
 import { money } from "@/lib/money";
-import { nextMoves } from "@/lib/status";
+import { checksFor } from "@/lib/status";
 import type { Gift } from "@/lib/types";
 import { StatusPill } from "./bits";
 import { LinkIcon } from "./icons";
 import { RemoveGift } from "./RemoveGift";
+
+/** What a row needs to say who bought what */
+export type BuyerContext = {
+  userId: string;
+  names: Record<string, string>;
+  gifts: Gift[];
+  /** planned with someone else, so say who bought it even when it was you */
+  shared: boolean;
+};
+
+function Hidden({ gift, back, occasionKey }: { gift: Gift; back: string; occasionKey?: string }) {
+  return (
+    <>
+      <input type="hidden" name="id" value={gift.id} />
+      <input type="hidden" name="from" value={gift.status} />
+      <input type="hidden" name="back" value={back} />
+      {occasionKey && <input type="hidden" name="occasion" value={occasionKey} />}
+    </>
+  );
+}
 
 export function GiftRow({
   gift,
@@ -15,6 +36,7 @@ export function GiftRow({
   back,
   showStatus = true,
   recipientName,
+  ctx,
 }: {
   gift: Gift;
   forWhom?: string;
@@ -22,11 +44,17 @@ export function GiftRow({
   back: string;
   showStatus?: boolean;
   recipientName?: string;
+  ctx?: BuyerContext;
 }) {
-  const moves = nextMoves(gift.status);
-  const meta = [forWhom && `For ${forWhom}`, money(gift.price)].filter(Boolean).join(" · ");
+  const many = gift.want_many && gift.status === "idea" ? (ctx ? manySummary(gift, ctx.gifts, ctx.names, ctx.userId) : null) : null;
+  const buyer = gift.status !== "idea" && ctx ? buyerOf(gift, ctx.names, ctx.userId) : null;
+  const showBuyer = buyer && (ctx?.shared || buyer !== "you");
+  const qty = (gift.quantity ?? 1) > 1 ? `${gift.quantity} of them` : null;
+  const meta = [forWhom && `For ${forWhom}`, qty, money(gift.price)].filter(Boolean).join(" · ");
+  const wanted = gift.want_count ? `${gift.want_count} wanted` : "Any number welcome";
+
   return (
-    <li className="flex items-center gap-3 px-4 py-3">
+    <li className={`flex items-center gap-3 px-4 py-3 ${many?.full ? "opacity-70" : ""}`}>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <Link href={`/gifts/${gift.id}?back=${encodeURIComponent(back)}`} className="truncate text-[15px] font-semibold hover:underline">
@@ -43,20 +71,65 @@ export function GiftRow({
           {gift.added_by_recipient && (
             <span className="rounded-full bg-lime-pale px-2 py-0.5 font-semibold text-accent">Added by {recipientName ?? "them"}</span>
           )}
+          {gift.want_many && gift.status === "idea" && (
+            <span className="rounded-full bg-wrap-bg px-2 py-0.5 font-semibold text-wrap">
+              {many?.full ? `All ${many.wanted} bought` : `More than one · ${wanted}`}
+            </span>
+          )}
           {showStatus && <StatusPill status={gift.status} />}
+          {showBuyer && <span className="font-semibold text-ink">Bought by {buyer}</span>}
         </div>
+        {many && many.bought > 0 && (
+          <p className="mt-1 text-xs text-body">
+            <span className="font-semibold text-ink">
+              {many.bought} bought{many.left ? `, ${many.left} to go` : ""}
+            </span>{" "}
+            · {buyersText(many.buyers)}
+          </p>
+        )}
         {gift.notes && <p className="mt-1 line-clamp-2 text-xs text-body">{gift.notes}</p>}
       </div>
       <div className="flex shrink-0 flex-col gap-1.5">
-        {moves.map((m, i) => (
-          <form key={m.to} action={setGiftStatus}>
-            <input type="hidden" name="id" value={gift.id} />
-            <input type="hidden" name="to" value={m.to} />
-            <input type="hidden" name="back" value={back} />
-            {occasionKey && <input type="hidden" name="occasion" value={occasionKey} />}
-            <Submit className={`btn btn-sm w-full ${i === 0 && gift.status !== "idea" ? "btn-primary" : "btn-secondary"}`}>{m.label}</Submit>
-          </form>
-        ))}
+        {gift.want_many && gift.status === "idea" ? (
+          !many?.full && (
+            <form action={setGiftStatus} className="flex items-center gap-1.5">
+              <Hidden gift={gift} back={back} occasionKey={occasionKey} />
+              <input type="hidden" name="to" value="needs_wrapping" />
+              <label className="sr-only" htmlFor={`qty-${gift.id}`}>
+                How many you bought
+              </label>
+              <input
+                id={`qty-${gift.id}`}
+                name="qty"
+                type="number"
+                min={1}
+                max={many?.left ?? 99}
+                defaultValue={1}
+                inputMode="numeric"
+                className="field w-14 px-2 py-1.5 text-center text-sm"
+              />
+              <Submit className="btn btn-sm btn-secondary">I bought</Submit>
+            </form>
+          )
+        ) : (
+          checksFor(gift.status).map((c) => (
+            <form key={c.label} action={setGiftStatus}>
+              <Hidden gift={gift} back={back} occasionKey={occasionKey} />
+              <input type="hidden" name="to" value={c.to} />
+              <Submit
+                disabled={c.disabled}
+                aria-pressed={c.checked}
+                aria-label={`${c.checked ? "Untick" : "Tick"} ${c.label} for ${gift.title}`}
+                className={`btn btn-sm w-full justify-start gap-1.5 disabled:opacity-40 ${c.checked ? "btn-primary" : "btn-secondary"}`}
+              >
+                <span aria-hidden className="inline-flex h-4 w-4 items-center justify-center rounded border border-current text-[11px] leading-none">
+                  {c.checked ? "✓" : ""}
+                </span>
+                {c.label}
+              </Submit>
+            </form>
+          ))
+        )}
       </div>
       <RemoveGift id={gift.id} title={gift.title} back={back} />
     </li>

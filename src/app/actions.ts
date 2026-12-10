@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { createClient, currentUserId } from "@/lib/supabase/server";
 import { parseMoney } from "@/lib/money";
 import { PHOTO_MAX, PHOTO_PATTERN } from "@/lib/photo";
+import { clampQty } from "@/lib/buyers";
+import type { PublishedList } from "@/lib/mylist";
 import type { GiftStatus } from "@/lib/types";
 
 const COLORS = ["#c5edab", "#ffc091", "#bdebff", "#e2f6d5", "#ffe08a", "#f5c6d0"];
@@ -139,6 +141,7 @@ export async function addGift(form: FormData) {
     occasion_label: occ.occasion_label,
     occasion_date: status === "idea" && form.get("undated") ? null : occ.occasion_date,
     purchased_by: status === "idea" ? null : userId,
+    ...(status === "idea" && form.get("want_many") ? { want_many: true, want_count: wantCount(form) } : {}),
   });
   if (error) throw new Error(error.message);
   done(recipient_id ? `/people/${recipient_id}` : `/games/${game_id}`, "/gifts", "/occasions");
@@ -149,6 +152,14 @@ export async function updateGift(form: FormData) {
   const id = String(form.get("id"));
   const back = text(form, "back") ?? "/gifts";
   const occ = splitKey(text(form, "occasion"));
+  const status = (text(form, "status") as GiftStatus) ?? "idea";
+  const { data: before } = await supabase.from("gifts").select("parent_id").eq("id", id).maybeSingle();
+  // one of several bought from a "more than one" idea: moving it back to an idea just un-buys it
+  if (before?.parent_id && status === "idea") {
+    await supabase.from("gifts").delete().eq("id", id);
+    done(back, "/gifts", "/occasions");
+    redirect(back);
+  }
   await supabase
     .from("gifts")
     .update({
@@ -156,8 +167,10 @@ export async function updateGift(form: FormData) {
       url: url(form, "url"),
       notes: text(form, "notes", 1000),
       price: parseMoney(form.get("price")),
-      status: (text(form, "status") as GiftStatus) ?? "idea",
+      status,
       ...(form.has("occasion") ? (text(form, "occasion") ? occ : { occasion_date: null }) : {}),
+      ...(form.has("many_field") ? { want_many: Boolean(form.get("want_many")), want_count: form.get("want_many") ? wantCount(form) : null } : {}),
+      ...(form.has("quantity") ? { quantity: clampQty(Number(form.get("quantity")), null) } : {}),
     })
     .eq("id", id);
   done(back, "/gifts", "/occasions");
@@ -168,17 +181,74 @@ export async function setGiftStatus(form: FormData) {
   const { supabase, userId } = await db();
   const id = String(form.get("id"));
   const to = String(form.get("to")) as GiftStatus;
-  const { data: gift } = await supabase.from("gifts").select("status, occasion_date, purchased_by").eq("id", id).single();
+  const back = text(form, "back") ?? "/";
+  const { data: gift } = await supabase.from("gifts").select("*").eq("id", id).single();
   if (!gift) return;
+  if (gift.want_many && gift.status === "idea" && to !== "idea") {
+    await buySome(supabase, userId, gift, to, Number(form.get("qty") ?? 1), text(form, "occasion"));
+    done("/gifts", "/occasions", back);
+    return;
+  }
+  // un-buying one of several bought from a "more than one" idea removes that purchase
+  if (gift.parent_id && to === "idea") {
+    await supabase.from("gifts").delete().eq("id", id);
+    done("/gifts", "/occasions", back);
+    return;
+  }
+  // the row was showing this status; if someone else already moved it on, leave their change alone
+  const from = text(form, "from") ?? gift.status;
+  if (from !== gift.status) {
+    done("/gifts", "/occasions", back);
+    return;
+  }
   const patch: Record<string, unknown> = { status: to };
   if (gift.status === "idea" && to !== "idea") {
-    patch.purchased_by = gift.purchased_by ?? userId;
+    // whoever buys it first gets credit; a single item is then done for everyone
+    patch.purchased_by = userId;
     const occ = splitKey(text(form, "occasion"));
     if (!gift.occasion_date && occ.occasion_date) Object.assign(patch, occ);
   }
   if (to === "idea") patch.purchased_by = null;
-  await supabase.from("gifts").update(patch).eq("id", id);
-  done("/gifts", "/occasions", text(form, "back") ?? "/");
+  // only move it on from where this person saw it, so two people tapping Bought at once don't both win
+  await supabase.from("gifts").update(patch).eq("id", id).eq("status", from);
+  done("/gifts", "/occasions", back);
+}
+
+const wantCount = (form: FormData) => {
+  const n = Number(String(form.get("want_count") ?? "").trim());
+  return Number.isInteger(n) && n >= 1 && n <= 99 ? n : null;
+};
+
+/** Buy some of a "more than one is welcome" idea: a separate bought gift for this person, linked back to it */
+async function buySome(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  parent: Record<string, unknown> & { id: string; want_count: number | null; price: number | string | null },
+  to: GiftStatus,
+  asked: number,
+  occasionKey: string | null,
+) {
+  const { data: kids } = await supabase.from("gifts").select("quantity").eq("parent_id", parent.id);
+  const bought = (kids ?? []).reduce((s, k) => s + (k.quantity ?? 1), 0);
+  const left = parent.want_count == null ? null : Math.max(parent.want_count - bought, 0);
+  const quantity = clampQty(asked, left);
+  if (quantity < 1) return;
+  const occ = splitKey(occasionKey);
+  const price = parent.price == null ? null : Number(parent.price) * quantity;
+  const { error } = await supabase.from("gifts").insert({
+    recipient_id: parent.recipient_id,
+    game_id: parent.game_id,
+    parent_id: parent.id,
+    title: parent.title,
+    url: parent.url,
+    price,
+    quantity,
+    status: to,
+    purchased_by: userId,
+    occasion_label: parent.occasion_date ? parent.occasion_label : occ.occasion_label,
+    occasion_date: parent.occasion_date ?? occ.occasion_date,
+  });
+  if (error) throw new Error(error.message);
 }
 
 export async function deleteGift(form: FormData) {
@@ -187,6 +257,30 @@ export async function deleteGift(form: FormData) {
   const back = text(form, "back") ?? "/gifts";
   done(back, "/gifts");
   redirect(back);
+}
+
+/** Copy items from someone's published wish list into their gifts, so you can mark them bought */
+export async function addFromTheirList(form: FormData) {
+  const { supabase } = await db();
+  const recipient_id = String(form.get("recipient_id"));
+  const ids = new Set(form.getAll("item").map(String));
+  const { data } = await supabase.rpc("published_lists_for", { p_recipient: recipient_id });
+  const items = ((data ?? []) as PublishedList[]).flatMap((l) => l.items).filter((w) => ids.has(w.id));
+  if (!items.length) return;
+  const { error } = await supabase.from("gifts").insert(
+    items.map((w) => ({
+      recipient_id,
+      title: w.title,
+      url: w.url,
+      notes: w.notes,
+      price: w.price == null ? null : Number(w.price),
+      status: "idea" as const,
+      added_by_recipient: true,
+      occasion_date: null,
+    })),
+  );
+  if (error) throw new Error(error.message);
+  done(text(form, "back") ?? `/people/${recipient_id}`, "/gifts");
 }
 
 // ---------- links you text ----------

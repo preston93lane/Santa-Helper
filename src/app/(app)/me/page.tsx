@@ -1,19 +1,24 @@
 import { Submit } from "@/components/Submit";
 import Link from "next/link";
 import { PageHeader, Fold } from "@/components/bits";
-import { addMyWish, newMyListLink, removeMyWish, updateMyWish } from "@/app/mylist-actions";
+import { addMyWish, newMyListLink, removeMyWish, savePublishing, updateMyWish } from "@/app/mylist-actions";
 import { money } from "@/lib/money";
 import { siteOf, type MyWish } from "@/lib/mylist";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, currentUserId } from "@/lib/supabase/server";
 import { ShareMyList } from "./ShareMyList";
 
 export default async function MyListPage({ searchParams }: PageProps<"/me">) {
   const { edit } = await searchParams;
   const supabase = await createClient();
-  const [{ data, error }, { data: share }] = await Promise.all([
+  const userId = await currentUserId(supabase);
+  const [{ data, error }, { data: share }, { data: me, error: pubError }, { data: seers }] = await Promise.all([
     supabase.from("my_wishes").select("id, title, url, notes, price").order("created_at"),
     supabase.from("my_wish_shares").select("token").maybeSingle(),
+    supabase.from("profiles").select("phone, list_published").eq("id", userId ?? "").maybeSingle(),
+    supabase.rpc("who_has_my_number"),
   ]);
+  const published = Boolean(me?.list_published);
+  const who = Array.isArray(seers) ? (seers as string[]) : [];
   const items = ((data ?? []) as MyWish[]).map((w) => ({
     ...w,
     price: w.price == null ? null : Number(w.price),
@@ -39,6 +44,41 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
           Sends every item with its link and price, plus a page that stays up to date as you add things. Anyone can open it, no app needed.
         </p>
       </section>
+
+      {!pubError && (
+        <form action={savePublishing} className="card mx-4 mt-3 flex flex-col gap-3 p-4">
+          <label className="flex items-start gap-3">
+            <input type="checkbox" name="list_published" defaultChecked={published} className="mt-0.5 h-5 w-5 accent-[#94dcae]" />
+            <span>
+              <span className="block font-semibold">Show my list to people who have my number</span>
+              <span className="block text-sm text-body">
+                Anyone using Santa Helper who has your phone number on one of their people sees this list there, and can add things to their ideas. They never see who else is buying.
+              </span>
+            </span>
+          </label>
+          <label className="label" htmlFor="my-phone">
+            My phone number
+          </label>
+          <div className="flex gap-2">
+            <input id="my-phone" name="phone" className="field" type="tel" inputMode="tel" autoComplete="tel" placeholder="(555) 123-4567" defaultValue={me?.phone ?? ""} maxLength={30} />
+            <Submit className="btn btn-secondary">Save</Submit>
+          </div>
+          {me?.phone ? (
+            <p className="text-sm text-body">
+              {who.length ? (
+                <>
+                  {published ? "Can see your list now: " : "Have your number, and would see it: "}
+                  <span className="font-semibold text-ink">{who.join(", ")}</span>
+                </>
+              ) : (
+                "Nobody on Santa Helper has your number in their people yet."
+              )}
+            </p>
+          ) : (
+            <p className="text-xs text-body">Add your number to turn this on.</p>
+          )}
+        </form>
+      )}
 
       <form action={editing ? updateMyWish : addMyWish} key={editing?.id ?? "new"} className="card mx-4 mt-3 flex flex-col gap-3 p-4">
         <h2 className="font-semibold">{editing ? "Edit" : "Add something you want"}</h2>

@@ -38,7 +38,6 @@ export function AddGiftForm({
             <label className="label" htmlFor="g-status">Status</label>
             <select id="g-status" name="status" className="field" defaultValue="idea">
               <option value="idea">Just an idea</option>
-              <option value="needs_delivery">Ordered, on the way</option>
               <option value="needs_wrapping">Bought, needs wrapping</option>
               <option value="under_tree">Wrapped, under the tree</option>
             </select>
@@ -57,10 +56,41 @@ export function AddGiftForm({
           </>
         )}
         {gameId && current && <input type="hidden" name="occasion" value={current.key} />}
+        {recipientId && <ManyFields idPrefix="g" />}
         <label className="label" htmlFor="g-notes">Notes</label>
         <textarea id="g-notes" name="notes" className="field" maxLength={1000} placeholder="Size, color, where to buy…" />
         <Submit className="btn btn-primary">Save gift</Submit>
       </form>
     </details>
+  );
+}
+
+/** "More than one is welcome" (bath bombs) versus a single item that's done once bought (a hair dryer) */
+export function ManyFields({ idPrefix, on = false, count = null }: { idPrefix: string; on?: boolean; count?: number | null }) {
+  return (
+    <div className="flex flex-col gap-2 rounded-2xl bg-sage px-3 py-2.5">
+      <input type="hidden" name="many_field" value="1" />
+      <label className="flex items-start gap-3">
+        <input type="checkbox" name="want_many" defaultChecked={on} className="mt-0.5 h-5 w-5 accent-[#94dcae]" />
+        <span>
+          <span className="block text-sm font-semibold">More than one is welcome</span>
+          <span className="block text-xs text-body">Like bath bombs or books. Stays on the list after someone buys one. Leave off for one-only things like a hair dryer.</span>
+        </span>
+      </label>
+      <label className="flex items-center gap-2 pl-8 text-xs text-body" htmlFor={`${idPrefix}-want-count`}>
+        How many in all?
+        <input
+          id={`${idPrefix}-want-count`}
+          name="want_count"
+          type="number"
+          min={1}
+          max={99}
+          inputMode="numeric"
+          defaultValue={count ?? ""}
+          placeholder="Any"
+          className="field w-20 px-2 py-1.5 text-center text-sm"
+        />
+      </label>
+    </div>
   );
 }

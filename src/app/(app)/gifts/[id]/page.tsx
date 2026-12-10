@@ -1,6 +1,8 @@
 import { Submit } from "@/components/Submit";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/bits";
+import { ManyFields } from "@/components/AddGiftForm";
+import { buyerOf } from "@/lib/buyers";
 import { deleteGift, updateGift } from "@/app/actions";
 import { loadAppData } from "@/lib/data";
 import { formatDate, occasionKey } from "@/lib/occasions";
@@ -16,10 +18,18 @@ export default async function EditGift({ params, searchParams }: PageProps<"/gif
   const current = gift.occasion_date ? occasionKey(gift.occasion_label, gift.occasion_date) : "";
   const options = data.occasions.filter((o) => (gift.recipient_id ? o.kind !== "game" : true));
   const hasCurrent = !current || options.some((o) => o.key === current);
+  const buyer = gift.status !== "idea" ? buyerOf(gift, data.names, data.userId) : null;
+  const parent = gift.parent_id ? data.gifts.find((g) => g.id === gift.parent_id) : null;
 
   return (
     <main>
       <PageHeader title="Edit gift" back={back} />
+      {(buyer || parent) && (
+        <p className="mx-5 -mt-1 pb-3 text-sm text-body">
+          {buyer && <>Bought by <span className="font-semibold text-ink">{buyer}</span></>}
+          {parent && <>{buyer ? ", " : ""}one of several from “{parent.title}”</>}
+        </p>
+      )}
       <form action={updateGift} className="card mx-4 flex flex-col gap-3 p-5">
         <input type="hidden" name="id" value={gift.id} />
         <input type="hidden" name="back" value={back} />
@@ -55,6 +65,13 @@ export default async function EditGift({ params, searchParams }: PageProps<"/gif
                 </option>
               ))}
             </select>
+          </>
+        )}
+        {gift.recipient_id && gift.status === "idea" && !gift.parent_id && <ManyFields idPrefix="e" on={gift.want_many} count={gift.want_count} />}
+        {gift.parent_id && (
+          <>
+            <label className="label" htmlFor="quantity">How many you bought</label>
+            <input id="quantity" name="quantity" type="number" min={1} max={99} inputMode="numeric" className="field w-24" defaultValue={gift.quantity ?? 1} />
           </>
         )}
         <label className="label" htmlFor="notes">Notes</label>
