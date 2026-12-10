@@ -1,18 +1,18 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { familySignupLink, peopleShareLink } from "@/app/family-actions";
-import { ChatIcon, ShareIcon } from "@/components/icons";
-import { shareText, signupText } from "@/lib/family";
+import { peopleShareLink } from "@/app/family-actions";
+import { ShareIcon } from "@/components/icons";
+import { shareText } from "@/lib/family";
 
-/** Opens the phone's share sheet (or Messages) with the link and a friendly note already written */
-export function SendLink({ kind, label }: { kind: "signup" | "share"; label: string }) {
+/** Opens the phone's share sheet (or Messages) with your people-list link and a short note */
+export function SendLink() {
   const [pending, start] = useTransition();
   const [fallback, setFallback] = useState<string | null>(null);
 
   function go() {
     start(async () => {
-      const text = kind === "signup" ? signupText(await familySignupLink()) : shareText(await peopleShareLink());
+      const text = shareText(await peopleShareLink());
       const isPhone = /iPhone|iPad|Android/i.test(navigator.userAgent);
       if (isPhone && navigator.share) {
         try {
@@ -36,8 +36,8 @@ export function SendLink({ kind, label }: { kind: "signup" | "share"; label: str
   return (
     <div>
       <button type="button" onClick={go} disabled={pending} className="btn btn-primary w-full">
-        {kind === "signup" ? <ChatIcon size={18} /> : <ShareIcon size={18} />}
-        {pending ? "Getting it ready…" : label}
+        <ShareIcon size={18} />
+        {pending ? "Getting it ready…" : "Send my people to family"}
       </button>
       {fallback && (
         <div role="status" className="mt-2 rounded-2xl bg-sage p-3 text-sm">
