@@ -151,9 +151,6 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
                 <Link href="/people/new" className="btn btn-primary">
                   <PlusIcon size={16} /> Add your first person
                 </Link>
-                <Link href="/people/family" className="btn btn-secondary">
-                  Let family add themselves
-                </Link>
                 <Link href="/people/import" className="btn btn-secondary">
                   Import from contacts
                 </Link>

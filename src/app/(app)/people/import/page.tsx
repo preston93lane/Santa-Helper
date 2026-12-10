@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { PageHeader } from "@/components/bits";
 import { loadAppData } from "@/lib/data";
 import { ContactImport } from "./ContactImport";
@@ -21,9 +20,6 @@ export default async function ImportContacts() {
             <strong className="text-ink">Android:</strong> Contacts › select people › Share › save the .vcf file.
           </li>
         </ul>
-        <p className="text-body">
-          Not many birthdays saved in your contacts? <Link href="/people/family" className="font-semibold text-accent underline">Text the family a sign-up link</Link> and they fill in their own.
-        </p>
         <p className="text-body">We keep their name, birthday, anniversary and mobile number. Nothing is added until you choose who to add.</p>
       </section>
       <div className="mx-4 mt-3">
