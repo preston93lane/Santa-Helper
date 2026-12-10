@@ -5,6 +5,7 @@ import { nextMoves } from "@/lib/status";
 import type { Gift } from "@/lib/types";
 import { StatusPill } from "./bits";
 import { LinkIcon } from "./icons";
+import { RemoveGift } from "./RemoveGift";
 
 export function GiftRow({
   gift,
@@ -56,6 +57,7 @@ export function GiftRow({
           </form>
         ))}
       </div>
+      <RemoveGift id={gift.id} title={gift.title} back={back} />
     </li>
   );
 }
