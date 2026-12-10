@@ -12,7 +12,7 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
   const supabase = await createClient();
   const userId = await currentUserId(supabase);
   const [{ data, error }, { data: share }, { data: me, error: pubError }, { data: seers }] = await Promise.all([
-    supabase.from("my_wishes").select("id, title, url, notes, price").order("created_at"),
+    supabase.from("my_wishes").select("*").order("created_at"),
     supabase.from("my_wish_shares").select("token").maybeSingle(),
     supabase.from("profiles").select("phone, list_published").eq("id", userId ?? "").maybeSingle(),
     supabase.rpc("who_has_my_number"),
@@ -92,7 +92,13 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
         </label>
         <input id="mw-url" name="url" className="field" inputMode="url" placeholder="https://" defaultValue={editing?.url ?? ""} />
         <div className="flex gap-2">
-          <div className="flex w-28 flex-col gap-1.5">
+          <div className="flex w-20 flex-col gap-1.5">
+            <label className="label" htmlFor="mw-qty">
+              How many
+            </label>
+            <input id="mw-qty" name="quantity" type="number" min={1} max={99} className="field" inputMode="numeric" defaultValue={editing?.quantity ?? 1} />
+          </div>
+          <div className="flex w-24 flex-col gap-1.5">
             <label className="label" htmlFor="mw-price">
               Price
             </label>
@@ -115,6 +121,10 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
         </div>
       </form>
 
+      <Link href="/me/import" className="mx-5 mt-3 block text-sm font-semibold text-accent underline">
+        Import a whole list (Amazon wish list, pasted list, CSV)
+      </Link>
+
       <Fold title="On my list" count={items.length} dot="#efcd68" className="mx-4 mt-3">
         {items.length ? (
           <ul className="divide-y divide-sage">
@@ -123,7 +133,7 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
                 <Link href={`/me?edit=${w.id}`} className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{w.title}</p>
                   <p className="truncate text-xs text-body">
-                    {[w.price != null ? money(w.price) : null, siteOf(w.url), w.notes].filter(Boolean).join(" · ") || "Tap to add a link or details"}
+                    {[(w.quantity ?? 1) > 1 ? `Want ${w.quantity}` : null, w.price != null ? money(w.price) : null, siteOf(w.url), w.notes].filter(Boolean).join(" · ") || "Tap to add a link or details"}
                   </p>
                 </Link>
                 <form action={removeMyWish}>

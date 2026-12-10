@@ -277,6 +277,8 @@ export async function addFromTheirList(form: FormData) {
       status: "idea" as const,
       added_by_recipient: true,
       occasion_date: null,
+      want_many: (w.quantity ?? 1) > 1,
+      want_count: (w.quantity ?? 1) > 1 ? w.quantity : null,
     })),
   );
   if (error) throw new Error(error.message);

@@ -40,7 +40,7 @@ export default async function SharedListPage({ params }: PageProps<"/w/[token]">
           const body = (
             <>
               <p className="text-[15px] font-semibold">{w.title}</p>
-              <p className="text-xs text-body">{[w.price != null ? money(Number(w.price)) : null, siteOf(w.url), w.notes].filter(Boolean).join(" · ")}</p>
+              <p className="text-xs text-body">{[(w.quantity ?? 1) > 1 ? `Wants ${w.quantity}` : null, w.price != null ? money(Number(w.price)) : null, siteOf(w.url), w.notes].filter(Boolean).join(" · ")}</p>
             </>
           );
           return (
