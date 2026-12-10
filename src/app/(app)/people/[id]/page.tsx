@@ -6,7 +6,7 @@ import { GiftRow } from "@/components/GiftRow";
 import { InviteButton } from "@/components/InviteButton";
 import { TextButton } from "@/components/TextButton";
 import { removeCoPlanner, saveRecipientBudget, setOnOccasion } from "@/app/actions";
-import { hasGuestList, isOn, loadAppData, spentBy } from "@/lib/data";
+import { hasGuestList, isOn, loadAppData, skipLabel, spentBy } from "@/lib/data";
 import { money } from "@/lib/money";
 import { formatDate, giftInOccasion } from "@/lib/occasions";
 
@@ -17,7 +17,12 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
   const r = data.recipients.find((x) => x.id === id);
   if (!r) notFound();
 
-  const listOccasions = data.occasions.filter((o) => hasGuestList(o));
+  // Christmas and custom occasions you can add them to, plus their own birthday/anniversary (on unless skipped)
+  const ownDays = (o: (typeof data.occasions)[number]) => skipLabel(o) != null && o.recipientId === r.id;
+  const listOccasions = [
+    ...data.occasions.filter((o) => hasGuestList(o) || ownDays(o)).map((o) => ({ o, on: ownDays(o) || isOn(data, r.id, o) })),
+    ...data.skipped.filter(ownDays).map((o) => ({ o, on: false })),
+  ].sort((a, b) => a.o.date.localeCompare(b.o.date));
   const onOccasions = data.occasions.filter((o) => isOn(data, r.id, o));
   // occasions this person is on, plus the one you came from so its gifts still show
   const personOccasions = data.occasions.filter((o) => onOccasions.includes(o) || o.key === sp.o || (o.kind === "christmas" && !onOccasions.length));
@@ -76,8 +81,8 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
       <section className="card mx-4 mt-3 flex flex-col gap-2 p-4" aria-label="Occasion lists">
         <h2 className="font-semibold">Shopping for {r.name} for</h2>
         <ul className="flex flex-col gap-2">
-          {listOccasions.map((o) => {
-            const on = isOn(data, r.id, o);
+          {listOccasions.map(({ o, on }) => {
+            const own = ownDays(o);
             return (
               <li key={o.key} className="flex items-center justify-between gap-2 rounded-2xl bg-sage px-3 py-2 text-sm">
                 <span className={on ? "font-semibold" : "text-body"}>
@@ -85,16 +90,16 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
                 </span>
                 <form action={setOnOccasion}>
                   <input type="hidden" name="recipient_id" value={r.id} />
-                  <input type="hidden" name="label" value={o.label} />
+                  <input type="hidden" name="label" value={skipLabel(o) ?? o.label} />
                   <input type="hidden" name="included" value={on ? "0" : "1"} />
                   <input type="hidden" name="back" value={back} />
-                  <button className={`btn btn-sm ${on ? "bg-white" : "btn-primary"}`}>{on ? "Remove" : "Add"}</button>
+                  <button className={`btn btn-sm ${on ? "bg-white" : "btn-primary"}`}>{on ? (own ? "Skip" : "Remove") : own ? "Bring back" : "Add"}</button>
                 </form>
               </li>
             );
           })}
         </ul>
-        {(r.birthday || r.anniversary) && <p className="text-xs text-body">Their birthday and anniversary are always on.</p>}
+        {(r.birthday || r.anniversary) && <p className="text-xs text-body">Skip their birthday or anniversary if you’re not getting a gift. It stays off your occasions until you bring it back.</p>}
       </section>
 
       {data.profile.budget_enabled && (

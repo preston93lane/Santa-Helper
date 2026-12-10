@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Bar, Steps, StatusPill } from "@/components/bits";
 import { PlusIcon } from "@/components/icons";
-import { addOccasion } from "@/app/actions";
-import { hasGuestList, loadAppData, peopleOn, pickOccasion } from "@/lib/data";
+import { addOccasion, setOnOccasion } from "@/app/actions";
+import { hasGuestList, loadAppData, peopleOn, pickOccasion, skipLabel } from "@/lib/data";
 import { money } from "@/lib/money";
 import { daysLabel, formatDate, giftInOccasion } from "@/lib/occasions";
 import { stepOf } from "@/lib/status";
@@ -73,6 +73,15 @@ export default async function OccasionsPage({ searchParams }: PageProps<"/occasi
               Add or remove people
             </Link>
           )}
+          {skipLabel(occ) && occ.recipientId && (
+            <form action={setOnOccasion} className="mt-2">
+              <input type="hidden" name="recipient_id" value={occ.recipientId} />
+              <input type="hidden" name="label" value={skipLabel(occ)!} />
+              <input type="hidden" name="included" value="0" />
+              <input type="hidden" name="back" value="/occasions" />
+              <button className="btn btn-sm bg-white">Not getting a gift? Skip this {occ.kind}</button>
+            </form>
+          )}
         </div>
         <ul className="mt-3 flex flex-col gap-2">
           {rows.length === 0 && (
@@ -103,6 +112,29 @@ export default async function OccasionsPage({ searchParams }: PageProps<"/occasi
             );
           })}
         </ul>
+
+        {data.skipped.length > 0 && (
+          <section className="card mt-6 flex flex-col gap-2 p-4" aria-label="Skipped">
+            <h2 className="font-semibold">Skipped</h2>
+            <p className="-mt-1 text-xs text-body">Birthdays and anniversaries you’re not buying for. Bring one back any time.</p>
+            <ul className="flex flex-col gap-2">
+              {data.skipped.map((o) => (
+                <li key={o.key} className="flex items-center justify-between gap-2 rounded-2xl bg-sage px-3 py-2 text-sm">
+                  <span className="text-body">
+                    {o.label} · {formatDate(o.date)}
+                  </span>
+                  <form action={setOnOccasion}>
+                    <input type="hidden" name="recipient_id" value={o.recipientId} />
+                    <input type="hidden" name="label" value={skipLabel(o)!} />
+                    <input type="hidden" name="included" value="1" />
+                    <input type="hidden" name="back" value={`/occasions?o=${encodeURIComponent(o.key)}`} />
+                    <button className="btn btn-sm btn-primary">Bring back</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <form id="add-occasion" action={addOccasion} className="card mt-6 flex flex-col gap-3 p-4">
           <h2 className="font-semibold">Add an occasion</h2>
