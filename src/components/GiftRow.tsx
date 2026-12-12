@@ -3,7 +3,7 @@ import Link from "next/link";
 import { setGiftStatus } from "@/app/actions";
 import { buyerOf, buyersText, manySummary } from "@/lib/buyers";
 import { money } from "@/lib/money";
-import { checksFor } from "@/lib/status";
+import { STATUS_LABEL, nextStep, prevStep } from "@/lib/status";
 import type { Gift } from "@/lib/types";
 import { StatusPill } from "./bits";
 import { LinkIcon } from "./icons";
@@ -103,7 +103,7 @@ export function GiftRow({
           !many?.full && (
             <form action={setGiftStatus} className="flex items-center gap-1.5">
               <Hidden gift={gift} back={back} occasionKey={occasionKey} />
-              <input type="hidden" name="to" value={gift.url ? "needs_delivery" : "needs_wrapping"} />
+              <input type="hidden" name="to" value="needs_delivery" />
               <label className="sr-only" htmlFor={`qty-${gift.id}`}>
                 How many you bought
               </label>
@@ -121,26 +121,45 @@ export function GiftRow({
             </form>
           )
         ) : (
-          checksFor(gift.status, !!gift.url).map((c) => (
-            <form key={c.label} action={setGiftStatus}>
-              <Hidden gift={gift} back={back} occasionKey={occasionKey} />
-              <input type="hidden" name="to" value={c.to} />
-              <Submit
-                disabled={c.disabled}
-                aria-pressed={c.checked}
-                aria-label={`${c.checked ? "Untick" : "Tick"} ${c.label} for ${gift.title}`}
-                className={`btn btn-sm w-full justify-start gap-1.5 disabled:opacity-40 ${c.checked ? "btn-primary" : "btn-secondary"}`}
-              >
-                <span aria-hidden className="inline-flex h-4 w-4 items-center justify-center rounded border border-current text-[11px] leading-none">
-                  {c.checked ? "✓" : ""}
-                </span>
-                {c.label}
-              </Submit>
-            </form>
-          ))
+          <StepButtons gift={gift} back={back} occasionKey={occasionKey} />
         )}
       </div>
       <RemoveGift id={gift.id} title={gift.title} back={back} />
     </li>
+  );
+}
+
+/** One button for the gift's next step, plus a small back button in case of a mis-tap */
+function StepButtons({ gift, back, occasionKey }: { gift: Gift; back: string; occasionKey?: string }) {
+  const next = nextStep(gift.status);
+  const prev = prevStep(gift.status);
+  return (
+    <div className="flex items-center gap-1.5">
+      {prev && (
+        <form action={setGiftStatus}>
+          <Hidden gift={gift} back={back} occasionKey={occasionKey} />
+          <input type="hidden" name="to" value={prev} />
+          <Submit
+            aria-label={`Move ${gift.title} back to ${STATUS_LABEL[prev]}`}
+            title={`Back to ${STATUS_LABEL[prev]}`}
+            className="btn btn-sm btn-secondary px-2"
+          >
+            <span aria-hidden>↶</span>
+          </Submit>
+        </form>
+      )}
+      {next ? (
+        <form action={setGiftStatus}>
+          <Hidden gift={gift} back={back} occasionKey={occasionKey} />
+          <input type="hidden" name="to" value={next.to} />
+          <Submit aria-label={`Mark ${gift.title} ${next.label.toLowerCase()}`} className="btn btn-sm btn-primary gap-1.5 whitespace-nowrap">
+            <span aria-hidden className="inline-flex h-4 w-4 items-center justify-center rounded border border-current text-[11px] leading-none" />
+            {next.label}
+          </Submit>
+        </form>
+      ) : (
+        <span className="px-2 text-xs font-semibold text-accent">Given ✓</span>
+      )}
+    </div>
   );
 }
