@@ -35,6 +35,11 @@ export type Gift = {
   parent_id?: string | null;
   /** How many this bought gift covers */
   quantity?: number;
+  /** On a leftover idea moved to the running list: the occasion it came from ("Christmas 2026") */
+  carried_from?: string | null;
+  /** What they said when asked again on their wish-list page */
+  wish_answer?: "still" | "no" | null;
+  wish_answered_at?: string | null;
 };
 
 export type Game = {

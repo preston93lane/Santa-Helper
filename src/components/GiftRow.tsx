@@ -71,6 +71,15 @@ export function GiftRow({
           {gift.added_by_recipient && (
             <span className="rounded-full bg-lime-pale px-2 py-0.5 font-semibold text-accent">Added by {recipientName ?? "them"}</span>
           )}
+          {gift.status === "idea" && gift.carried_from && (
+            <span className="rounded-full bg-sage px-2 py-0.5 font-semibold text-body">Left from {gift.carried_from}</span>
+          )}
+          {gift.status === "idea" && gift.wish_answer === "still" && (
+            <span className="rounded-full bg-tree-bg px-2 py-0.5 font-semibold text-tree">Still wants it</span>
+          )}
+          {gift.status === "idea" && gift.wish_answer === "no" && (
+            <span className="rounded-full bg-sage px-2 py-0.5 font-semibold text-body">Doesn’t need it now</span>
+          )}
           {gift.want_many && gift.status === "idea" && (
             <span className="rounded-full bg-wrap-bg px-2 py-0.5 font-semibold text-wrap">
               {many?.full ? `All ${many.wanted} bought` : `More than one · ${wanted}`}

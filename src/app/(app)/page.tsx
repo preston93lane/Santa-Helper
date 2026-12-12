@@ -3,15 +3,16 @@ import { Avatar, Bar, Fold } from "@/components/bits";
 import { GearIcon, PlusIcon } from "@/components/icons";
 import { OccasionPicker } from "@/components/OccasionPicker";
 import { TextButton } from "@/components/TextButton";
-import { coPlanners, hasGuestList, loadAppData, peopleOn, pickOccasion, spentBy } from "@/lib/data";
+import { coPlanners, hasGuestList, isDone, loadAppData, peopleOn, pickOccasion, shoppingGifts, spentBy } from "@/lib/data";
 import { money } from "@/lib/money";
-import { daysLabel, formatDate, giftInOccasion } from "@/lib/occasions";
+import { daysLabel, formatDate } from "@/lib/occasions";
 
 export default async function PeoplePage({ searchParams }: PageProps<"/">) {
   const data = await loadAppData();
   const { o, imported, imported_ideas, updated } = await searchParams;
   const occ = pickOccasion(data, o);
-  const inOcc = data.gifts.filter((g) => giftInOccasion(g, occ));
+  // leftover ideas for people you're done shopping for wait for next time, so they don't count here
+  const inOcc = shoppingGifts(data, occ);
   const listHref = `/occasions/people?o=${encodeURIComponent(occ.key)}`;
   const people = peopleOn(data, occ);
   const onList = new Set(people.map((r) => r.id));
@@ -27,7 +28,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
       title: "Need ideas",
       dot: "#ff9fa7",
       open: true,
-      people: people.filter((r) => giftsFor(r.id).length === 0),
+      people: people.filter((r) => giftsFor(r.id).length === 0 && !isDone(data, r.id, occ)),
     },
     {
       title: "Shopping",
@@ -35,7 +36,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
       open: true,
       people: people.filter((r) => {
         const g = giftsFor(r.id);
-        return g.length > 0 && g.some((x) => x.status === "idea");
+        return g.length > 0 && g.some((x) => x.status === "idea") && !isDone(data, r.id, occ);
       }),
     },
     {
@@ -44,7 +45,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
       open: false,
       people: people.filter((r) => {
         const g = giftsFor(r.id);
-        return g.length > 0 && g.every((x) => x.status !== "idea");
+        return isDone(data, r.id, occ) || (g.length > 0 && g.every((x) => x.status !== "idea"));
       }),
     },
   ];
@@ -162,7 +163,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
                             <div className="flex items-baseline justify-between gap-2">
                               <span className="truncate text-base font-semibold">{r.name}</span>
                               <span className="shrink-0 text-xs text-body">
-                                {budgetOn && max ? `${money(mine)} / ${money(max)}` : gifts.length ? `${bought} of ${gifts.length} bought` : "No ideas yet"}
+                                {budgetOn && max ? `${money(mine)} / ${money(max)}` : gifts.length ? `${bought} of ${gifts.length} bought` : isDone(data, r.id, occ) ? "Nothing bought" : "No ideas yet"}
                               </span>
                             </div>
                             {gifts.length > 0 && (
@@ -172,6 +173,9 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
                             )}
                             <div className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
                               {budgetOn && max ? <span className="text-body">{gifts.length ? `${bought} of ${gifts.length} bought` : "No ideas yet"}</span> : null}
+                              {isDone(data, r.id, occ) && (
+                                <span className="rounded-full bg-tree-bg px-2 py-0.5 font-semibold text-tree">✓ Done shopping</span>
+                              )}
                               {fresh > 0 && (
                                 <span className="rounded-full bg-lime-pale px-2 py-0.5 font-semibold text-accent">
                                   {fresh} new from {r.name}

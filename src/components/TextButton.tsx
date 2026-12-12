@@ -22,9 +22,11 @@ export function TextButton({
 
   function go() {
     start(async () => {
-      const link = await wishLinkFor(recipientId);
+      const { link, hadList } = await wishLinkFor(recipientId);
       const first = name.trim().split(/\s+/)[0] || name;
-      const body = `Hi ${first}! I’m using an app to keep track of Christmas gifts this year. Could you open the link below and add a few gift ideas for yourself? Links or quick notes both work, and it only takes a minute.\n\n${link}`;
+      const body = hadList
+        ? `Hi ${first}! I’m shopping again. Could you open your wish list below and tap whether you still want the things you added before? Add anything new too. It only takes a minute.\n\n${link}`
+        : `Hi ${first}! I’m using an app to keep track of Christmas gifts this year. Could you open the link below and add a few gift ideas for yourself? Links or quick notes both work, and it only takes a minute.\n\n${link}`;
       const isPhone = /iPhone|iPad|Android/i.test(navigator.userAgent);
       if (isPhone) {
         // "?&body=" works on both iOS and Android
