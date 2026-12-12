@@ -72,12 +72,42 @@ test("checksFor: Bought, then Wrapped once bought, then Given once wrapped", asy
     [true, "idea", false],
     [false, "under_tree", false],
   ]);
+  // something already on the way shows Arrived even without a link
   const ordered = checksFor("needs_delivery");
-  assert.equal(ordered[0].checked, true);
-  assert.equal(ordered[1].disabled, false);
+  assert.deepEqual(ordered.map((c) => [c.label, c.checked, c.to, c.disabled]), [
+    ["Bought", true, "idea", false],
+    ["Arrived", false, "needs_wrapping", false],
+    ["Wrapped", false, "under_tree", true],
+  ]);
   const tree = checksFor("under_tree");
   assert.equal(tree.length, 3);
   assert.equal(tree[0].disabled, true); // un-wrap before un-buying
   assert.deepEqual([tree[1].to, tree[2].to], ["needs_wrapping", "given"]);
   assert.equal(checksFor("given")[1].disabled, true);
+});
+
+test("checksFor online: Bought, then Arrived, then Wrapped", async () => {
+  const { checksFor } = await import("./status.ts");
+  const row = (s: Parameters<typeof checksFor>[0]) => checksFor(s, true).map((c) => [c.label, c.checked, c.to, c.disabled]);
+  assert.deepEqual(row("idea"), [
+    ["Bought", false, "needs_delivery", false],
+    ["Arrived", false, "needs_wrapping", true],
+    ["Wrapped", false, "under_tree", true],
+  ]);
+  assert.deepEqual(row("needs_delivery"), [
+    ["Bought", true, "idea", false],
+    ["Arrived", false, "needs_wrapping", false],
+    ["Wrapped", false, "under_tree", true],
+  ]);
+  assert.deepEqual(row("needs_wrapping"), [
+    ["Bought", true, "idea", true], // clear Arrived before un-buying
+    ["Arrived", true, "needs_delivery", false],
+    ["Wrapped", false, "under_tree", false],
+  ]);
+  assert.deepEqual(row("under_tree"), [
+    ["Bought", true, "idea", true],
+    ["Arrived", true, "needs_delivery", true],
+    ["Wrapped", true, "needs_wrapping", false],
+    ["Given", false, "given", false],
+  ]);
 });

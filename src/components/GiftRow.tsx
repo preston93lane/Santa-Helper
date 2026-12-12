@@ -103,7 +103,7 @@ export function GiftRow({
           !many?.full && (
             <form action={setGiftStatus} className="flex items-center gap-1.5">
               <Hidden gift={gift} back={back} occasionKey={occasionKey} />
-              <input type="hidden" name="to" value="needs_wrapping" />
+              <input type="hidden" name="to" value={gift.url ? "needs_delivery" : "needs_wrapping"} />
               <label className="sr-only" htmlFor={`qty-${gift.id}`}>
                 How many you bought
               </label>
@@ -121,7 +121,7 @@ export function GiftRow({
             </form>
           )
         ) : (
-          checksFor(gift.status).map((c) => (
+          checksFor(gift.status, !!gift.url).map((c) => (
             <form key={c.label} action={setGiftStatus}>
               <Hidden gift={gift} back={back} occasionKey={occasionKey} />
               <input type="hidden" name="to" value={c.to} />
