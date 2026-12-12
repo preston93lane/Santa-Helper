@@ -38,6 +38,7 @@ export function AddGiftForm({
             <label className="label" htmlFor="g-status">Status</label>
             <select id="g-status" name="status" className="field" defaultValue="idea">
               <option value="idea">Just an idea</option>
+              <option value="needs_delivery">Bought online, on the way</option>
               <option value="needs_wrapping">Bought, needs wrapping</option>
               <option value="under_tree">Wrapped, under the tree</option>
             </select>
