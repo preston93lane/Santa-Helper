@@ -32,33 +32,25 @@ export function stepOf(s: GiftStatus) {
   return { idea: 1, needs_delivery: 2, needs_wrapping: 3, under_tree: 4, given: 5 }[s];
 }
 
-export type Check = { label: string; checked: boolean; to: GiftStatus; disabled: boolean };
+export type Move = { label: string; to: GiftStatus };
 
 /**
- * The check boxes on a gift row: Bought, then Arrived (online orders only), then Wrapped, then Given.
- * A gift with a link counts as ordered online, so ticking Bought puts it "on the way" until Arrived is ticked.
- * A gift already on the way shows Arrived too, link or not. Ticking a box moves the gift to that step;
- * unticking moves it back one, and a box can only be unticked once the box after it is clear.
+ * Every gift goes Idea → Bought (on the way) → Arrived (needs wrapping) → Wrapped (under the tree) → Given,
+ * one tap at a time. The row shows one button for the next step and a small back button for mis-taps.
  */
-export function checksFor(s: GiftStatus, online = false): Check[] {
-  const bought = s !== "idea";
-  const shipping = online || s === "needs_delivery";
-  const arrived = bought && s !== "needs_delivery";
-  const wrapped = s === "under_tree" || s === "given";
-  const given = s === "given";
-  const out: Check[] = [
-    {
-      label: "Bought",
-      checked: bought,
-      to: bought ? "idea" : shipping ? "needs_delivery" : "needs_wrapping",
-      disabled: shipping ? arrived : wrapped,
-    },
-  ];
-  if (shipping)
-    out.push({ label: "Arrived", checked: arrived, to: arrived ? "needs_delivery" : "needs_wrapping", disabled: !bought || wrapped });
-  out.push({ label: "Wrapped", checked: wrapped, to: wrapped ? "needs_wrapping" : "under_tree", disabled: !arrived || given });
-  if (wrapped) out.push({ label: "Given", checked: given, to: given ? "under_tree" : "given", disabled: false });
-  return out;
+const NEXT: Record<GiftStatus, Move | null> = {
+  idea: { label: "Bought", to: "needs_delivery" },
+  needs_delivery: { label: "Arrived", to: "needs_wrapping" },
+  needs_wrapping: { label: "Wrapped", to: "under_tree" },
+  under_tree: { label: "Given", to: "given" },
+  given: null,
+};
+
+export const nextStep = (s: GiftStatus) => NEXT[s];
+
+export function prevStep(s: GiftStatus): GiftStatus | null {
+  const i = STATUS_ORDER.indexOf(s);
+  return i > 0 ? STATUS_ORDER[i - 1] : null;
 }
 
 export const isBought = (s: GiftStatus) => s !== "idea";
