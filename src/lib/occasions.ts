@@ -74,10 +74,14 @@ export function upcomingOccasions(opts: {
   return list.sort((a, b) => a.date.localeCompare(b.date) || a.label.localeCompare(b.label));
 }
 
-/** Does a gift belong to this occasion? Undated ideas (e.g. added from a wish-list link) show under every occasion. */
-export function giftInOccasion(g: Gift, o: Occasion) {
+/**
+ * Does a gift belong to this occasion? Undated ideas (e.g. added from a wish-list link) are the person's
+ * running idea list and show under every occasion. So do ideas left over from an occasion that has passed.
+ */
+export function giftInOccasion(g: Gift, o: Occasion, today = todayISO()) {
   if (g.game_id) return o.kind === "game" ? g.game_id === o.gameId : false;
   if (!g.occasion_date) return g.status === "idea";
+  if (g.status === "idea" && g.occasion_date < today) return true;
   return g.occasion_label === o.label && g.occasion_date === o.date;
 }
 

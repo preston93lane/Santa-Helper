@@ -6,8 +6,8 @@ import { Avatar, Bar, Fold, PageHeader } from "@/components/bits";
 import { GiftRow } from "@/components/GiftRow";
 import { InviteButton } from "@/components/InviteButton";
 import { TextButton } from "@/components/TextButton";
-import { addFromTheirList, removeCoPlanner, saveRecipientBudget, setOnOccasion } from "@/app/actions";
-import { hasGuestList, isOn, loadAppData, skipLabel, spentBy } from "@/lib/data";
+import { addFromTheirList, removeCoPlanner, saveRecipientBudget, setDoneShopping, setOnOccasion } from "@/app/actions";
+import { hasGuestList, isDone, isOn, loadAppData, skipLabel, spentBy } from "@/lib/data";
 import { money } from "@/lib/money";
 import { formatDate, giftInOccasion } from "@/lib/occasions";
 import { alreadyPlanned, siteOf, type PublishedList } from "@/lib/mylist";
@@ -34,9 +34,14 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
   const back = `/people/${r.id}${q}`;
   const all = data.gifts.filter((g) => g.recipient_id === r.id);
   const inOcc = all.filter((g) => giftInOccasion(g, occ));
-  const theirs = inOcc.filter((g) => g.status === "idea" && g.added_by_recipient);
+  const finished = isDone(data, r.id, occ);
+  const doneBy = finished ? data.done[`${r.id}|${occ.key}`].by : null;
+  const noLonger = inOcc.filter((g) => g.status === "idea" && g.added_by_recipient && g.wish_answer === "no");
+  const theirs = inOcc.filter((g) => g.status === "idea" && g.added_by_recipient && g.wish_answer !== "no");
   const ideas = inOcc.filter((g) => g.status === "idea" && !g.added_by_recipient);
   const bought = inOcc.filter((g) => g.status !== "idea");
+  // where leftover ideas go next: the next occasion this person is on
+  const next = data.occasions.find((o) => o.date > occ.date && isOn(data, r.id, o));
   const elsewhere = all.filter((g) => !giftInOccasion(g, occ));
   const owner = r.owner_id === data.userId;
   const others = data.members.filter((m) => m.recipient_id === r.id && m.user_id !== data.userId);
@@ -185,27 +190,78 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
         Import a whole list (Amazon wish list, pasted list, CSV)
       </Link>
 
+      {finished ? (
+        <section className="card mx-4 mt-3 flex items-center gap-3 p-4">
+          <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tree-bg text-lg text-tree">✓</span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold">Done shopping for {occ.label}</p>
+            <p className="text-xs text-body">
+              {doneBy && doneBy !== data.userId ? `${data.names[doneBy] ?? "Someone"} marked this. ` : ""}
+              {ideas.length + theirs.length
+                ? `${ideas.length + theirs.length} leftover idea${ideas.length + theirs.length === 1 ? "" : "s"} wait${ideas.length + theirs.length === 1 ? "s" : ""} on ${r.name}’s running list${next ? ` for ${next.label}` : ""}.`
+                : "Any new ideas go on their running list for next time."}
+            </p>
+          </div>
+          <form action={setDoneShopping}>
+            <input type="hidden" name="recipient_id" value={r.id} />
+            <input type="hidden" name="occasion" value={occ.key} />
+            <input type="hidden" name="done" value="0" />
+            <input type="hidden" name="back" value={back} />
+            <Submit className="btn btn-sm bg-glass">Not done</Submit>
+          </form>
+        </section>
+      ) : (
+        occ.kind !== "game" && (
+          <form action={setDoneShopping} className="mx-4 mt-3 flex flex-col gap-1.5">
+            <input type="hidden" name="recipient_id" value={r.id} />
+            <input type="hidden" name="occasion" value={occ.key} />
+            <input type="hidden" name="done" value="1" />
+            <input type="hidden" name="back" value={back} />
+            <Submit className="btn btn-secondary w-full">✓ Done shopping for {r.name}</Submit>
+            {ideas.length + theirs.length > 0 && (
+              <p className="px-1 text-xs text-body">
+                Leftover ideas aren’t lost. They move to {r.name}’s running idea list{next ? ` and come up again for ${next.label}` : " for next time"}.
+              </p>
+            )}
+          </form>
+        )
+      )}
+
       {[
         {
-          title: `${r.name}’s wish list`,
+          title: finished ? `${r.name}’s wish list, for next time` : `${r.name}’s wish list`,
           dot: "#ff9fa7",
           items: theirs,
           empty: `Nothing yet. Text ${r.name} the link and what they add shows up here.`,
+          open: !finished && theirs.length > 0,
         },
         {
-          title: "Your ideas",
+          title: finished ? "Running ideas, for next time" : "Your ideas",
           dot: "#efcd68",
           items: ideas,
           empty: "Jot down ideas as they come to you.",
+          open: !finished && ideas.length > 0,
         },
         {
           title: `Bought for ${occ.label}`,
           dot: "#94dcae",
           items: bought,
           empty: "Nothing bought yet.",
+          open: bought.length > 0,
         },
+        ...(noLonger.length
+          ? [
+              {
+                title: `${r.name} doesn’t need these anymore`,
+                dot: "#6b7a72",
+                items: noLonger,
+                empty: "",
+                open: false,
+              },
+            ]
+          : []),
       ].map((sec) => (
-        <Fold key={sec.title} title={sec.title} count={sec.items.length} dot={sec.dot} open={sec.items.length > 0} className="mx-4 mt-3">
+        <Fold key={sec.title} title={sec.title} count={sec.items.length} dot={sec.dot} open={sec.open} className="mx-4 mt-3">
           {sec.items.length ? (
             <ul className="divide-y divide-sage">
               {sec.items.map((g) => (

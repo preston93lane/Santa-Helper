@@ -7,7 +7,11 @@ import { ListImporter } from "@/components/ListImporter";
 
 export const metadata: Metadata = { title: "Your wish list", robots: { index: false, follow: false } };
 
-type WishList = { name: string; from: string; items: { id: string; title: string; url: string | null; notes: string | null }[] };
+type WishList = {
+  name: string;
+  from: string;
+  items: { id: string; title: string; url: string | null; notes: string | null; ask?: boolean; answer?: "still" | "no" | null }[];
+};
 
 export default async function WishListPage({ params }: PageProps<"/l/[token]">) {
   const { token } = await params;
@@ -32,7 +36,9 @@ export default async function WishListPage({ params }: PageProps<"/l/[token]">) 
       <section className="rounded-[24px] bg-forest p-5">
         <h1 className="display text-4xl text-lime">{first}’s wish list</h1>
         <p className="mt-2 text-sm leading-relaxed text-body">
-          {list.from} will see what you add. No account or app needed, and you won’t see what’s been bought.
+          {list.items.some((it) => it.ask)
+            ? `${list.from} is shopping again. Say if you still want what you added before, and add anything new. No account or app needed.`
+            : `${list.from} will see what you add. No account or app needed, and you won’t see what’s been bought.`}
         </p>
       </section>
       {userId && mine ? <FillFromMyList token={token} count={mine} /> : null}

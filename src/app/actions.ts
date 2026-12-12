@@ -287,22 +287,33 @@ export async function addFromTheirList(form: FormData) {
 
 // ---------- links you text ----------
 /** Returns the private wish-list URL for a person, creating it the first time */
+/**
+ * The private wish-list link to text someone. Sending it again counts as a new request: whatever they
+ * added before shows on their page with "Still want it?" so they can drop what they don't need.
+ */
 export async function wishLinkFor(recipientId: string) {
   const { supabase } = await db();
-  const { data: existing } = await supabase
-    .from("wish_links")
-    .select("token")
-    .eq("recipient_id", recipientId)
-    .eq("revoked", false)
-    .limit(1)
-    .maybeSingle();
+  const requested_at = new Date().toISOString();
+  const [{ data: existing }, { count }] = await Promise.all([
+    supabase.from("wish_links").select("token").eq("recipient_id", recipientId).eq("revoked", false).limit(1).maybeSingle(),
+    supabase
+      .from("gifts")
+      .select("id", { count: "exact", head: true })
+      .eq("recipient_id", recipientId)
+      .eq("added_by_recipient", true)
+      .eq("status", "idea")
+      .or("wish_answer.is.null,wish_answer.neq.no"),
+  ]);
   let token = existing?.token as string | undefined;
-  if (!token) {
-    const { data, error } = await supabase.from("wish_links").insert({ recipient_id: recipientId }).select("token").single();
+  if (token) {
+    // ignore the error until the requested_at column exists
+    await supabase.from("wish_links").update({ requested_at }).eq("token", token);
+  } else {
+    const { data, error } = await supabase.from("wish_links").insert({ recipient_id: recipientId, requested_at }).select("token").single();
     if (error) throw new Error(error.message);
     token = data.token;
   }
-  return `${await siteOrigin()}/l/${token}`;
+  return { link: `${await siteOrigin()}/l/${token}`, hadList: (count ?? 0) > 0 };
 }
 
 /** Turns off the current wish-list link so a new one is made next time */
@@ -531,6 +542,37 @@ export async function setOnOccasion(form: FormData) {
   const { error } = await supabase.from("occasion_people").upsert({ user_id: userId, recipient_id: rid, occasion_label: label, included });
   if (error) throw new Error(error.message);
   done("/", "/occasions", `/people/${rid}`);
+  const back = text(form, "back");
+  if (back?.startsWith("/")) redirect(back);
+}
+
+/**
+ * Done shopping for a person for one occasion (or not done after all). Their leftover ideas for that
+ * occasion move to their running idea list, so they come up again for the next occasion.
+ */
+export async function setDoneShopping(form: FormData) {
+  const { supabase } = await db();
+  const rid = String(form.get("recipient_id"));
+  const key = String(form.get("occasion")).slice(0, 160);
+  const { occasion_label, occasion_date } = splitKey(key);
+  if (form.get("done") === "1") {
+    const { error } = await supabase.from("shopping_done").upsert({ recipient_id: rid, occasion_key: key });
+    if (error) throw new Error(error.message);
+    if (occasion_date) {
+      const { error: e2 } = await supabase
+        .from("gifts")
+        .update({ occasion_date: null, carried_from: occasion_label })
+        .eq("recipient_id", rid)
+        .eq("status", "idea")
+        .eq("occasion_label", occasion_label)
+        .eq("occasion_date", occasion_date);
+      if (e2) throw new Error(e2.message);
+    }
+  } else {
+    const { error } = await supabase.from("shopping_done").delete().eq("recipient_id", rid).eq("occasion_key", key);
+    if (error) throw new Error(error.message);
+  }
+  done("/", "/occasions", "/gifts", `/people/${rid}`);
   const back = text(form, "back");
   if (back?.startsWith("/")) redirect(back);
 }

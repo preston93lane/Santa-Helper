@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Bar, Steps, StatusPill } from "@/components/bits";
 import { PlusIcon } from "@/components/icons";
 import { addOccasion, setOnOccasion } from "@/app/actions";
-import { hasGuestList, loadAppData, peopleOn, pickOccasion, skipLabel } from "@/lib/data";
+import { hasGuestList, loadAppData, peopleOn, pickOccasion, shoppingGifts, skipLabel } from "@/lib/data";
 import { money } from "@/lib/money";
 import { daysLabel, formatDate, giftInOccasion } from "@/lib/occasions";
 import { stepOf } from "@/lib/status";
@@ -28,8 +28,9 @@ export default async function OccasionsPage({ searchParams }: PageProps<"/occasi
     if (g) rows.push({ key: g.id, who: g.drawn_name ? `${g.name}: ${g.drawn_name}` : g.name, href: `/games/${g.id}`, gifts: data.gifts.filter((x) => x.game_id === g.id) });
   } else {
     const people = peopleOn(data, occ);
+    const counted = shoppingGifts(data, occ);
     for (const r of people)
-      rows.push({ key: r.id, who: r.name, href: `/people/${r.id}${q}`, gifts: data.gifts.filter((x) => x.recipient_id === r.id && giftInOccasion(x, occ)) });
+      rows.push({ key: r.id, who: r.name, href: `/people/${r.id}${q}`, gifts: counted.filter((x) => x.recipient_id === r.id) });
     if (occ.kind === "christmas")
       for (const g of data.games.filter((x) => !x.event_date || x.event_date <= occ.date))
         rows.push({ key: g.id, who: g.drawn_name ? `${g.name}: ${g.drawn_name}` : g.name, href: `/games/${g.id}`, gifts: data.gifts.filter((x) => x.game_id === g.id) });

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/import/parsers.test.ts src/lib/buyers.test.ts src/lib/import/lists.test.ts"
+    "test": "node --test src/lib/import/parsers.test.ts src/lib/buyers.test.ts src/lib/import/lists.test.ts src/lib/occasions.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

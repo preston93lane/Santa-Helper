@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { createClient, currentUserId } from "./supabase/server";
-import { upcomingOccasions, type Occasion } from "./occasions";
+import { giftInOccasion, upcomingOccasions, type Occasion } from "./occasions";
 import type { CustomOccasion, Game, Gift, Profile, Recipient } from "./types";
 
 export type Member = { recipient_id: string; user_id: string; role: "owner" | "editor" };
@@ -20,6 +20,7 @@ export type AppData = {
   occasionBudgets: Record<string, number>;
   recipientBudgets: Record<string, number>; // `${recipientId}|${occasionKey}` -> max
   occasionPeople: Record<string, boolean>; // `${recipientId}|${occasionLabel}` -> on the list?
+  done: Record<string, { by: string | null; at: string }>; // `${recipientId}|${occasionKey}` -> done shopping
 };
 
 /** Everything the signed-in pages show, in one parallel burst. Cached per request. */
@@ -30,7 +31,7 @@ export const loadAppData = cache(async function loadAppData(): Promise<AppData> 
 
   // Row security returns your own profile plus the people you co-plan with, so one query
   // covers both your settings and their names (this used to be a second, sequential trip).
-  const [profiles, recipients, members, gifts, games, custom, ob, rb, op] = await Promise.all([
+  const [profiles, recipients, members, gifts, games, custom, ob, rb, op, sd] = await Promise.all([
     supabase.from("profiles").select("id, display_name, budget_enabled"),
     supabase.from("recipients").select("*").order("created_at"),
     supabase.from("recipient_members").select("recipient_id, user_id, role"),
@@ -40,6 +41,7 @@ export const loadAppData = cache(async function loadAppData(): Promise<AppData> 
     supabase.from("occasion_budgets").select("occasion_key, total"),
     supabase.from("recipient_budgets").select("recipient_id, occasion_key, max_amount"),
     supabase.from("occasion_people").select("recipient_id, occasion_label, included"),
+    supabase.from("shopping_done").select("recipient_id, occasion_key, done_by, done_at"),
   ]);
 
   const memberRows = (members.data ?? []) as Member[];
@@ -77,8 +79,26 @@ export const loadAppData = cache(async function loadAppData(): Promise<AppData> 
     occasionBudgets: Object.fromEntries((ob.data ?? []).map((r) => [r.occasion_key, Number(r.total)])),
     recipientBudgets: Object.fromEntries((rb.data ?? []).map((r) => [`${r.recipient_id}|${r.occasion_key}`, Number(r.max_amount)])),
     occasionPeople,
+    // empty until the shopping_done table exists
+    done: Object.fromEntries((sd.data ?? []).map((r) => [`${r.recipient_id}|${r.occasion_key}`, { by: r.done_by, at: r.done_at }])),
   };
 });
+
+/** Did you (or a co-planner) say you're done shopping for this person for this occasion? */
+export function isDone(data: AppData, recipientId: string, occ: Occasion) {
+  return Boolean(data.done[`${recipientId}|${occ.key}`]);
+}
+
+/**
+ * The gifts that count for an occasion: what's bought for it, plus ideas still to shop for.
+ * Once you're done shopping for someone, their leftover ideas wait on their running list
+ * for next time instead of keeping them in "Shopping".
+ */
+export function shoppingGifts(data: AppData, occ: Occasion) {
+  return data.gifts.filter(
+    (g) => giftInOccasion(g, occ) && !(g.status === "idea" && g.recipient_id && isDone(data, g.recipient_id, occ)),
+  );
+}
 
 /** Picks the occasion from ?o=, else the next one coming up */
 export function pickOccasion(data: AppData, key?: string | string[]) {
