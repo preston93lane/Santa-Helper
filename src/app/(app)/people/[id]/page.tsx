@@ -4,13 +4,15 @@ import { notFound } from "next/navigation";
 import { AddGiftForm } from "@/components/AddGiftForm";
 import { Avatar, Bar, Fold, PageHeader } from "@/components/bits";
 import { GiftRow } from "@/components/GiftRow";
+import { ForwardList } from "@/components/ForwardList";
 import { InviteButton } from "@/components/InviteButton";
 import { TextButton } from "@/components/TextButton";
+import { unfollowList } from "@/app/mylist-actions";
 import { addFromTheirList, removeCoPlanner, saveRecipientBudget, setDoneShopping, setOnOccasion } from "@/app/actions";
 import { hasGuestList, isDone, isOn, loadAppData, skipLabel, spentBy } from "@/lib/data";
 import { money } from "@/lib/money";
 import { formatDate, giftInOccasion } from "@/lib/occasions";
-import { alreadyPlanned, siteOf, type PublishedList } from "@/lib/mylist";
+import { alreadyPlanned, siteOf, withoutRepeats, type PublishedList } from "@/lib/mylist";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function PersonPage({ params, searchParams }: PageProps<"/people/[id]">) {
@@ -48,7 +50,9 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
   const max = data.recipientBudgets[`${r.id}|${occ.key}`];
   const mine = spentBy(inOcc, data.userId);
   const ctx = { userId: data.userId, names: data.names, gifts: data.gifts, shared: others.length > 0 };
-  const lists = published.filter((l) => l.items.length);
+  // their own list first, then what was passed on; a list you added stays even while it's empty
+  const lists = withoutRepeats(published).filter((l) => l.items.length || l.via !== "phone");
+  const canForward = lists.some((l) => l.items.length) || all.some((g) => g.added_by_recipient && g.status === "idea");
 
   return (
     <main>
@@ -61,6 +65,12 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
           </Link>
         }
       />
+
+      {sp.added && (
+        <p role="status" className="mx-4 mb-3 rounded-2xl bg-lime-pale px-4 py-3 text-sm font-semibold text-accent">
+          Added. {r.name}’s list shows below and stays up to date.
+        </p>
+      )}
 
       <section className="card mx-4 flex flex-col gap-3 p-4">
         <div className="flex items-center gap-3">
@@ -136,10 +146,16 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
       {lists.map((l) => {
         const fresh = l.items.filter((w) => !alreadyPlanned(w, all));
         return (
-          <Fold key={l.name} title={`${l.name}’s own list`} count={l.items.length} dot="#8cc8f0" open={fresh.length > 0} className="mx-4 mt-4">
+          <Fold key={l.key} title={l.via === "forward" ? `${l.name}’s wish list (passed on)` : `${l.name}’s own list`} count={l.items.length} dot="#8cc8f0" open={fresh.length > 0} className="mx-4 mt-4">
             <p className="px-4 pb-2 text-xs text-body">
-              {l.name} published this from their phone number. Add what you might get to your ideas, so you can mark it bought. They never see that.
+              {l.via === "phone"
+                ? `${l.name} published this from their phone number.`
+                : l.via === "link"
+                  ? `${l.name} sent you this list. It stays up to date as they add things.`
+                  : "Someone passed this on to you. It stays up to date as things are added."}{" "}
+              Add what you might get to your ideas, so you can mark it bought. They never see that.
             </p>
+            {!l.items.length && <p className="px-4 pb-3 text-sm text-body">Nothing on it right now. New things show up here.</p>}
             <ul className="divide-y divide-line">
               {l.items.map((w) => {
                 const planned = !fresh.includes(w);
@@ -179,6 +195,13 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
                   <input key={w.id} type="hidden" name="item" value={w.id} />
                 ))}
                 <Submit className="btn btn-secondary btn-sm w-full">Add all {fresh.length}</Submit>
+              </form>
+            )}
+            {l.via !== "phone" && (
+              <form action={unfollowList} className="px-4 pb-3 text-right">
+                <input type="hidden" name="recipient_id" value={r.id} />
+                <input type="hidden" name="key" value={l.key} />
+                <Submit className="text-xs font-semibold text-body underline">Take this list off {r.name}</Submit>
               </form>
             )}
           </Fold>
@@ -304,6 +327,15 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
           <InviteButton recipientId={r.id} name={r.name} />
         </div>
       </Fold>
+
+      {canForward && (
+        <section className="card mx-4 mt-4 flex flex-col gap-2 p-4">
+          <ForwardList recipientId={r.id} name={r.name} />
+          <p className="text-xs text-body">
+            Sends what {r.name} wants, without anything you’ve bought. They can keep it in their Santa Helper, where it stays up to date.
+          </p>
+        </section>
+      )}
     </main>
   );
 }
