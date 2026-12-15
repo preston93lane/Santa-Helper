@@ -55,7 +55,7 @@ export function PeoplePicker({ contacts, existing }: { contacts: ImportedContact
           {rows.every((x) => x.pick) ? "Select none" : "Select all"}
         </button>
       </div>
-      <ul className="card divide-y divide-sage">
+      <ul className="card divide-y divide-line">
         {rows.map((r, i) => (
           <li key={r.name + i}>
             <label className="flex cursor-pointer items-center gap-3 px-4 py-3">

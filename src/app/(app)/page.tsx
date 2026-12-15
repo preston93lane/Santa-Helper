@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Avatar, Bar, Fold } from "@/components/bits";
-import { GearIcon, PlusIcon } from "@/components/icons";
+import { GearIcon, PinIcon, PlusIcon } from "@/components/icons";
+import { Submit } from "@/components/Submit";
+import { togglePinnedOccasion } from "@/app/actions";
 import { OccasionPicker } from "@/components/OccasionPicker";
 import { TextButton } from "@/components/TextButton";
 import { coPlanners, hasGuestList, isDone, loadAppData, peopleOn, pickOccasion, shoppingGifts, spentBy } from "@/lib/data";
@@ -11,6 +13,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
   const data = await loadAppData();
   const { o, imported, imported_ideas, updated } = await searchParams;
   const occ = pickOccasion(data, o);
+  const pinned = data.profile.pinned_occasion === occ.label;
   // leftover ideas for people you're done shopping for wait for next time, so they don't count here
   const inOcc = shoppingGifts(data, occ);
   const listHref = `/occasions/people?o=${encodeURIComponent(occ.key)}`;
@@ -55,6 +58,18 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
       <section className="px-3.5 pb-2 pt-4">
         <div className="flex items-center gap-2.5">
           <OccasionPicker occasions={data.occasions} current={occ.key} daysLabel={daysLabel(occ.daysAway)} />
+          <form action={togglePinnedOccasion}>
+            <input type="hidden" name="label" value={occ.label} />
+            <input type="hidden" name="pinned" value={pinned ? "1" : "0"} />
+            <Submit
+              aria-pressed={pinned}
+              aria-label={pinned ? `Unpin ${occ.label}` : `Always open to ${occ.label}`}
+              title={pinned ? `Unpin ${occ.label}` : `Always open to ${occ.label}`}
+              className={`flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full ${pinned ? "bg-tonal text-tonal-ink" : "bg-sage text-ink"}`}
+            >
+              <PinIcon filled={pinned} />
+            </Submit>
+          </form>
           <Link href="/settings" aria-label="Settings" className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-sage text-ink">
             <GearIcon />
           </Link>
@@ -141,7 +156,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
           )}
         </ul>
       )}
-      <div className="flex flex-col gap-1 px-3 pt-1">
+      <div className="flex flex-col gap-5 px-3 pt-3">
         {groups.map(
           (grp) =>
             grp.people.length > 0 && (
@@ -197,7 +212,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
         )}
       </div>
 
-      <Fold title="Gift games" count={data.games.length} open={data.games.length > 0} className="mx-3 mt-4">
+      <Fold title="Gift games" count={data.games.length} open={data.games.length > 0} className="mx-3 mt-6">
         <div className="flex items-center justify-between px-4">
           <p className="text-sm text-body">Secret Santa and White Elephant</p>
           <Link href="/games/new" className="btn btn-secondary btn-sm">

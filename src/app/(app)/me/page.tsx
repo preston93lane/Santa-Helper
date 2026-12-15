@@ -50,7 +50,7 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
       </section>
 
       {keeping.length > 0 && (
-        <Fold title="Your list is in their Santa Helper" count={keeping.length} open={false} className="mx-4 mt-3">
+        <Fold title="Your list is in their Santa Helper" count={keeping.length} open={false} className="mx-4 mt-4">
           <ul className="flex flex-col gap-2 px-2.5 pb-3">
             {keeping.map((f) => (
               <li key={f.id} className="flex items-center justify-between gap-2 rounded-2xl bg-sage px-3 py-2 text-sm">
@@ -146,9 +146,9 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
         Import a whole list (Amazon wish list, pasted list, CSV)
       </Link>
 
-      <Fold title="On my list" count={items.length} dot="#efcd68" className="mx-4 mt-3">
+      <Fold title="On my list" count={items.length} dot="#efcd68" className="mx-4 mt-4">
         {items.length ? (
-          <ul className="divide-y divide-sage">
+          <ul className="divide-y divide-line">
             {items.map((w) => (
               <li key={w.id} className="flex items-center gap-2 px-4 py-2.5">
                 <Link href={`/me?edit=${w.id}`} className="min-w-0 flex-1">

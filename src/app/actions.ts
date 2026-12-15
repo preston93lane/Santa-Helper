@@ -391,10 +391,23 @@ export async function saveSettings(form: FormData) {
   const { supabase, userId } = await db();
   await supabase
     .from("profiles")
-    .update({ display_name: text(form, "display_name", 60), budget_enabled: form.get("budget_enabled") === "on" })
+    .update({
+      display_name: text(form, "display_name", 60),
+      budget_enabled: form.get("budget_enabled") === "on",
+      pinned_occasion: text(form, "pinned_occasion", 120),
+    })
     .eq("id", userId);
   done("/settings");
   redirect("/settings?saved=1");
+}
+
+/** Pin the occasion the app opens to (by name), or unpin it if it's already pinned */
+export async function togglePinnedOccasion(form: FormData) {
+  const { supabase, userId } = await db();
+  const label = text(form, "label", 120);
+  const unpin = form.get("pinned") === "1";
+  await supabase.from("profiles").update({ pinned_occasion: unpin ? null : label }).eq("id", userId);
+  done("/", "/settings");
 }
 
 export async function saveOccasionBudget(form: FormData) {
