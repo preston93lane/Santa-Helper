@@ -53,7 +53,7 @@ export function formatMyList(items: MyWish[], link: string) {
 
 /** The invite: get Santa Helper, with your list waiting in it */
 export function formatInvite(link: string) {
-  return `I’m using Santa Helper for gift lists. Make a free account with this link, then add my wish list to your app in one tap. It stays up to date: ${link}`;
+  return `Hi! I’m using Santa Helper to keep track of gift lists and ideas this year. Join with the link below. It’s free, and you can add my wish list to your app in one tap so you always see what I want.\n\n${link}`;
 }
 
 /** Passing on someone's list */
