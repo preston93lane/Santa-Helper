@@ -85,3 +85,9 @@ export const ChevronDownIcon = ({ size, className }: P) => (
     <path d="M6 9l6 6 6-6" />
   </svg>
 );
+export const PinIcon = ({ size, className, filled }: P & { filled?: boolean }) => (
+  <svg {...base(size)} className={className}>
+    <path d="M9 3h6l-1 6 4 4v2H6v-2l4-4z" fill={filled ? "currentColor" : "none"} />
+    <path d="M12 15v6" />
+  </svg>
+);

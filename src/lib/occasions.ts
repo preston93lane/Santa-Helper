@@ -75,6 +75,18 @@ export function upcomingOccasions(opts: {
 }
 
 /**
+ * Which occasion a page shows: the one in the link if there is one, else your pinned occasion
+ * (matched by name, so a pinned Christmas or birthday rolls over to next year), else the next one coming up.
+ */
+export function chooseOccasion(occasions: Occasion[], key?: string | null, pinned?: string | null) {
+  return (
+    (key ? occasions.find((o) => o.key === key) : undefined) ??
+    (pinned ? occasions.find((o) => o.label === pinned) : undefined) ??
+    occasions[0]
+  );
+}
+
+/**
  * Does a gift belong to this occasion? Undated ideas (e.g. added from a wish-list link) are the person's
  * running idea list and show under every occasion. So do ideas left over from an occasion that has passed.
  */

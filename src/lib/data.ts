@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { createClient, currentUserId } from "./supabase/server";
-import { giftInOccasion, upcomingOccasions, type Occasion } from "./occasions";
+import { chooseOccasion, giftInOccasion, upcomingOccasions, type Occasion } from "./occasions";
 import type { CustomOccasion, Game, Gift, Profile, Recipient } from "./types";
 
 export type Member = { recipient_id: string; user_id: string; role: "owner" | "editor" };
@@ -32,7 +32,7 @@ export const loadAppData = cache(async function loadAppData(): Promise<AppData> 
   // Row security returns your own profile plus the people you co-plan with, so one query
   // covers both your settings and their names (this used to be a second, sequential trip).
   const [profiles, recipients, members, gifts, games, custom, ob, rb, op, sd] = await Promise.all([
-    supabase.from("profiles").select("id, display_name, budget_enabled"),
+    supabase.from("profiles").select("id, display_name, budget_enabled, pinned_occasion"),
     supabase.from("recipients").select("*").order("created_at"),
     supabase.from("recipient_members").select("recipient_id, user_id, role"),
     supabase.from("gifts").select("*").order("created_at"),
@@ -67,7 +67,7 @@ export const loadAppData = cache(async function loadAppData(): Promise<AppData> 
   return {
     userId,
     loadedAt: Date.now(),
-    profile: profile ?? { id: userId, display_name: null, budget_enabled: false },
+    profile: profile ?? { id: userId, display_name: null, budget_enabled: false, pinned_occasion: null },
     recipients: recipientRows,
     members: memberRows,
     names,
@@ -103,7 +103,7 @@ export function shoppingGifts(data: AppData, occ: Occasion) {
 /** Picks the occasion from ?o=, else the next one coming up */
 export function pickOccasion(data: AppData, key?: string | string[]) {
   const k = Array.isArray(key) ? key[0] : key;
-  return data.occasions.find((o) => o.key === k) ?? data.occasions[0];
+  return chooseOccasion(data.occasions, k, data.profile.pinned_occasion);
 }
 
 /** Who else plans this person with you */

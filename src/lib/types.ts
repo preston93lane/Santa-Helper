@@ -64,4 +64,5 @@ export type Profile = {
   id: string;
   display_name: string | null;
   budget_enabled: boolean;
+  pinned_occasion: string | null; // occasion name the app opens to; null = next one coming up
 };

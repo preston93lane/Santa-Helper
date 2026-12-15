@@ -9,6 +9,11 @@ export default async function Settings({ searchParams }: PageProps<"/settings">)
   const sp = await searchParams;
   const occ = pickOccasion(data, sp.o);
   const q = `?o=${encodeURIComponent(occ.key)}`;
+  const pinLabels = [...new Set(data.occasions.map((o) => o.label))];
+  const pinned = data.profile.pinned_occasion;
+  // a pinned occasion that's no longer coming up (e.g. a game that's over) still shows, so saving keeps it
+  if (pinned && !pinLabels.includes(pinned)) pinLabels.push(pinned);
+  const pinnedValue = pinned ?? "";
 
   return (
     <main>
@@ -29,6 +34,16 @@ export default async function Settings({ searchParams }: PageProps<"/settings">)
             <span className="block text-sm text-body">Set a total for each occasion and a max for each person. Spending counts down as you mark gifts bought.</span>
           </span>
         </label>
+        <label className="label mt-2" htmlFor="pinned_occasion">Open the app to</label>
+        <select id="pinned_occasion" name="pinned_occasion" className="field" defaultValue={pinnedValue}>
+          <option value="">Whatever’s coming up next</option>
+          {pinLabels.map((l) => (
+            <option key={l} value={l}>
+              {l}
+            </option>
+          ))}
+        </select>
+        <p className="-mt-1 text-xs text-body">Or tap the pin next to the occasion on the People tab.</p>
         <Submit className="btn btn-primary mt-2">Save</Submit>
       </form>
 
