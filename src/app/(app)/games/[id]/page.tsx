@@ -38,7 +38,7 @@ export default async function GamePage({ params }: PageProps<"/games/[id]">) {
       <section className="card mx-4 mt-3 py-1.5">
         <h2 className="eyebrow px-4 pb-1 pt-2.5">Gift · {gifts.length}</h2>
         {gifts.length ? (
-          <ul className="divide-y divide-sage">
+          <ul className="divide-y divide-line">
             {gifts.map((x) => (
               <GiftRow key={x.id} gift={x} back={`/games/${g.id}`} />
             ))}

@@ -13,13 +13,13 @@
   --color-berry-bg: #43212a;
   --color-night: #0f1613; /* text on light fills */
   --color-ink: #e4ece6;
-  --color-forest: #18211c;
+  --color-forest: #1a2520;
   --color-forest-2: #222d27;
   --color-body: #a3b5aa;
   --color-mute: #869a8e;
   --color-sage: #222d27; /* quiet surface */
-  --color-line: #2c3a32;
-  --color-surface: #18211c; /* cards */
+  --color-line: #33443a; /* row dividers and card edges: bright enough to see on a phone */
+  --color-surface: #1a2520; /* cards */
   --color-tonal: #1f3d2c; /* green tonal button */
   --color-tonal-ink: #b9ecca;
   --color-delivery: #f0b46a;
@@ -42,13 +42,14 @@
 html {
   -webkit-tap-highlight-color: transparent;
   color-scheme: dark;
-  background: #0f1613;
+  background: #0b110e;
 }
 
+/* The page is a step darker than cards, so each card reads as its own block */
 body {
   color: var(--color-ink);
   font-feature-settings: "calt";
-  background: #0f1613;
+  background: #0b110e;
 }
 
 .display {
@@ -133,6 +134,7 @@ button:focus-visible {
 
 .card {
   background: var(--color-surface);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
 }
 
@@ -141,15 +143,16 @@ button:focus-visible {
   background: var(--color-surface);
 }
 
-/* Gmail-style stacked rows: small gaps, round ends */
+/* Gmail-style stacked rows: each row its own outlined tile, round ends */
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 5px;
 }
 .stack > * {
   background: var(--color-surface);
-  border-radius: 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
 }
 .stack > :first-child {
   border-top-left-radius: 20px;
@@ -171,13 +174,36 @@ details.fold > summary::-webkit-details-marker {
 details.fold[open] > summary .fold-chev {
   transform: rotate(180deg);
 }
+/* Section headings: a colored bar, bigger serif title, and a rule under the heading when open */
+.fold-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--color-ink);
+}
+.fold-title::before {
+  content: "";
+  width: 4px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--fold-accent, var(--color-accent));
+}
+details.fold.card[open] > summary {
+  border-bottom: 1px solid var(--color-line);
+  margin-bottom: 4px;
+}
 .label {
   font-size: 14px;
   font-weight: 600;
 }
 .eyebrow {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--color-body);

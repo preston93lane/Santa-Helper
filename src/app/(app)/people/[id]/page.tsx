@@ -86,7 +86,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
         <p className="-mt-1 text-xs text-body">They get a private link to add links or notes. No sign-in needed, and they never see what you’ve bought.</p>
       </section>
 
-      <Fold title={`Occasions for ${r.name}`} count={listOccasions.filter((x) => x.on).length} open={false} className="mx-4 mt-3">
+      <Fold title={`Occasions for ${r.name}`} count={listOccasions.filter((x) => x.on).length} open={false} className="mx-4 mt-4">
         <ul className="flex flex-col gap-2 px-2.5">
           {listOccasions.map(({ o, on }) => {
             const own = ownDays(o);
@@ -136,11 +136,11 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
       {lists.map((l) => {
         const fresh = l.items.filter((w) => !alreadyPlanned(w, all));
         return (
-          <Fold key={l.name} title={`${l.name}’s own list`} count={l.items.length} dot="#8cc8f0" open={fresh.length > 0} className="mx-4 mt-3">
+          <Fold key={l.name} title={`${l.name}’s own list`} count={l.items.length} dot="#8cc8f0" open={fresh.length > 0} className="mx-4 mt-4">
             <p className="px-4 pb-2 text-xs text-body">
               {l.name} published this from their phone number. Add what you might get to your ideas, so you can mark it bought. They never see that.
             </p>
-            <ul className="divide-y divide-sage">
+            <ul className="divide-y divide-line">
               {l.items.map((w) => {
                 const planned = !fresh.includes(w);
                 return (
@@ -261,9 +261,9 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
             ]
           : []),
       ].map((sec) => (
-        <Fold key={sec.title} title={sec.title} count={sec.items.length} dot={sec.dot} open={sec.open} className="mx-4 mt-3">
+        <Fold key={sec.title} title={sec.title} count={sec.items.length} dot={sec.dot} open={sec.open} className="mx-4 mt-4">
           {sec.items.length ? (
-            <ul className="divide-y divide-sage">
+            <ul className="divide-y divide-line">
               {sec.items.map((g) => (
                 <GiftRow key={g.id} gift={g} occasionKey={occ.key} back={back} recipientName={r.name} showStatus={sec.items === bought} ctx={ctx} />
               ))}
@@ -280,7 +280,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
         </p>
       )}
 
-      <Fold title="Plan together" count={others.length || undefined} open={others.length > 0} className="mx-4 mt-3">
+      <Fold title="Plan together" count={others.length || undefined} open={others.length > 0} className="mx-4 mt-4">
         <div className="flex flex-col gap-3 px-4 pb-4">
           <p className="text-sm text-body">
             Share {r.name} with someone, like a partner planning for the kids. You’ll both see and edit {r.name}’s gifts. Your other people stay private.

@@ -17,7 +17,7 @@ export function BottomNav() {
   const params = useSearchParams();
   const o = params.get("o");
   return (
-    <nav aria-label="Main" className="shrink-0 bg-[#121a16] pb-[env(safe-area-inset-bottom)]">
+    <nav aria-label="Main" className="shrink-0 border-t border-line bg-[#141d18] pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto grid max-w-xl grid-cols-4 px-2 pb-2 pt-2.5">
         {TABS.map(({ href, label, Icon, match }) => {
           const active = match(path);

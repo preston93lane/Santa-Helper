@@ -59,13 +59,13 @@ export default async function GiftsPage({ searchParams }: PageProps<"/gifts">) {
           </Link>
         ))}
       </nav>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         {groups.map(({ s, items }) => (
           <Fold key={s} title={STATUS_LABEL[s]} count={items.length} dot={DOT[s]} open={items.length > 0}>
             {items.length === 0 ? (
               <p className="px-4 pb-3 text-sm text-body">Nothing here.</p>
             ) : (
-              <ul className="divide-y divide-sage">
+              <ul className="divide-y divide-line">
                 {items.map((g) => (
                   <GiftRow key={g.id} gift={g} forWhom={who(g)} occasionKey={occ.key} back={q(filter ?? undefined)} showStatus={false} recipientName={who(g)} ctx={ctx(g)} />
                 ))}

@@ -66,7 +66,7 @@ export function GuestList({ label, people, back }: { label: string; people: P[];
           </button>
         </span>
       </div>
-      <ul className="card divide-y divide-sage">
+      <ul className="card divide-y divide-line">
         {shown.length === 0 && <li className="px-4 py-3 text-sm text-body">No one matches “{q}”.</li>}
         {shown.map((p) => (
           <li key={p.id}>
