@@ -102,9 +102,15 @@ export function Fold({
   children: React.ReactNode;
 }) {
   return (
-    <details open={open} className={`fold ${plain ? "" : "card"} ${className}`}>
-      <summary className={`flex min-h-12 items-center gap-3 ${plain ? "px-2.5 pb-2 pt-3" : "px-4 py-3"}`}>
-        <span className={`min-w-0 flex-1 ${plain ? "text-sm tracking-wide text-body" : "font-semibold"}`}>{title}</span>
+    <details
+      open={open}
+      className={`fold ${plain ? "" : "card"} ${className}`}
+      style={dot ? ({ "--fold-accent": dot } as React.CSSProperties) : undefined}
+    >
+      <summary className={`flex min-h-14 items-center gap-3 ${plain ? "px-1.5 pb-2.5 pt-2" : "px-4 py-3.5"}`}>
+        <span className="fold-title min-w-0 flex-1">
+          <span className="min-w-0 truncate">{title}</span>
+        </span>
         {count != null && (
           <span className="rounded-full bg-sage px-2.5 py-0.5 text-xs font-semibold text-body" style={dot ? { background: `${dot}26`, color: dot } : undefined}>
             {count}

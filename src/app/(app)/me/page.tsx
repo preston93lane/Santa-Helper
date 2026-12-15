@@ -125,9 +125,9 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
         Import a whole list (Amazon wish list, pasted list, CSV)
       </Link>
 
-      <Fold title="On my list" count={items.length} dot="#efcd68" className="mx-4 mt-3">
+      <Fold title="On my list" count={items.length} dot="#efcd68" className="mx-4 mt-4">
         {items.length ? (
-          <ul className="divide-y divide-sage">
+          <ul className="divide-y divide-line">
             {items.map((w) => (
               <li key={w.id} className="flex items-center gap-2 px-4 py-2.5">
                 <Link href={`/me?edit=${w.id}`} className="min-w-0 flex-1">

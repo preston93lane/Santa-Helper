@@ -141,7 +141,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
           )}
         </ul>
       )}
-      <div className="flex flex-col gap-1 px-3 pt-1">
+      <div className="flex flex-col gap-5 px-3 pt-3">
         {groups.map(
           (grp) =>
             grp.people.length > 0 && (
@@ -197,7 +197,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
         )}
       </div>
 
-      <Fold title="Gift games" count={data.games.length} open={data.games.length > 0} className="mx-3 mt-4">
+      <Fold title="Gift games" count={data.games.length} open={data.games.length > 0} className="mx-3 mt-6">
         <div className="flex items-center justify-between px-4">
           <p className="text-sm text-body">Secret Santa and White Elephant</p>
           <Link href="/games/new" className="btn btn-secondary btn-sm">

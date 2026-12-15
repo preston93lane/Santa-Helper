@@ -118,7 +118,7 @@ export function NotesImport({ people }: { people: Person[] }) {
               ))}
             </select>
           </div>
-          <ul className={`divide-y divide-sage ${g.target ? "" : "opacity-50"}`}>
+          <ul className={`divide-y divide-line ${g.target ? "" : "opacity-50"}`}>
             {g.items.map((it, ii) => (
               <li key={ii}>
                 <label className="flex cursor-pointer items-start gap-3 px-4 py-2.5">
