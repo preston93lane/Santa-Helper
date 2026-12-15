@@ -1,7 +1,7 @@
 import { Submit } from "@/components/Submit";
 import Link from "next/link";
 import { PageHeader, Fold } from "@/components/bits";
-import { addMyWish, newMyListLink, removeMyWish, savePublishing, updateMyWish } from "@/app/mylist-actions";
+import { addMyWish, newMyListLink, removeFollower, removeMyWish, savePublishing, updateMyWish } from "@/app/mylist-actions";
 import { money } from "@/lib/money";
 import { siteOf, type MyWish } from "@/lib/mylist";
 import { createClient, currentUserId } from "@/lib/supabase/server";
@@ -11,12 +11,14 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
   const { edit } = await searchParams;
   const supabase = await createClient();
   const userId = await currentUserId(supabase);
-  const [{ data, error }, { data: share }, { data: me, error: pubError }, { data: seers }] = await Promise.all([
+  const [{ data, error }, { data: share }, { data: me, error: pubError }, { data: seers }, { data: followers }] = await Promise.all([
     supabase.from("my_wishes").select("*").order("created_at"),
     supabase.from("my_wish_shares").select("token").maybeSingle(),
     supabase.from("profiles").select("phone, list_published").eq("id", userId ?? "").maybeSingle(),
     supabase.rpc("who_has_my_number"),
+    supabase.rpc("who_has_my_list"),
   ]);
+  const keeping = Array.isArray(followers) ? (followers as { id: string; name: string }[]) : [];
   const published = Boolean(me?.list_published);
   const who = Array.isArray(seers) ? (seers as string[]) : [];
   const items = ((data ?? []) as MyWish[]).map((w) => ({
@@ -41,9 +43,28 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
       <section className="card mx-4 flex flex-col gap-3 p-4">
         <ShareMyList items={items} />
         <p className="-mt-1 text-xs text-body">
-          Sends every item with its link and price, plus a page that stays up to date as you add things. Anyone can open it, no app needed.
+          Sends every item with its link and price, plus a page that stays up to date as you add things. Anyone can open it, no app needed. People on Santa Helper can keep it in their app.
         </p>
+        <ShareMyList items={items} invite />
+        <p className="-mt-1 text-xs text-body">A link to make a free account. When they sign up, your wish list goes into their app in one tap.</p>
       </section>
+
+      {keeping.length > 0 && (
+        <Fold title="Your list is in their Santa Helper" count={keeping.length} open={false} className="mx-4 mt-3">
+          <ul className="flex flex-col gap-2 px-2.5 pb-3">
+            {keeping.map((f) => (
+              <li key={f.id} className="flex items-center justify-between gap-2 rounded-2xl bg-sage px-3 py-2 text-sm">
+                <span className="font-semibold">{f.name}</span>
+                <form action={removeFollower}>
+                  <input type="hidden" name="id" value={f.id} />
+                  <Submit className="btn btn-sm bg-glass">Remove</Submit>
+                </form>
+              </li>
+            ))}
+          </ul>
+          <p className="px-4 pb-3 text-xs text-body">They see what’s on your list as you add things. They never see who else is buying.</p>
+        </Fold>
+      )}
 
       {!pubError && (
         <form action={savePublishing} className="card mx-4 mt-3 flex flex-col gap-3 p-4">

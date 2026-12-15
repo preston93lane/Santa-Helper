@@ -108,41 +108,61 @@ export async function fillFromMyList(token: string): Promise<{ added: number; er
   return { added };
 }
 
-type SharedItem = { title: string; url: string | null; notes: string | null; price: number | null; quantity?: number };
+const COLORS = ["#c5edab", "#ffc091", "#bdebff", "#e2f6d5", "#ffe08a", "#f5c6d0"];
 
-/** Someone sent you their list: save it all as ideas for one of your people */
-export async function saveSharedList(form: FormData) {
-  const { supabase } = await db();
-  const token = String(form.get("token"));
-  const recipient_id = text(form, "recipient_id");
-  if (!recipient_id) return;
-  const [{ data: list }, { data: existing }] = await Promise.all([
-    supabase.rpc("my_list_for_token", { p_token: token }),
-    supabase.from("gifts").select("title").eq("recipient_id", recipient_id),
-  ]);
-  const items = (list as { items?: SharedItem[] } | null)?.items ?? [];
-  const have = new Set((existing ?? []).map((g) => String(g.title).trim().toLowerCase()));
-  const rows = items
-    .filter((i) => !have.has(i.title.trim().toLowerCase()))
-    .map((i) => ({
-      recipient_id,
-      title: i.title,
-      url: i.url,
-      notes: i.notes,
-      price: i.price == null ? null : Number(i.price),
-      status: "idea" as const,
-      added_by_recipient: true,
-      occasion_label: "Christmas",
-      occasion_date: null,
-      want_many: (i.quantity ?? 1) > 1,
-      want_count: (i.quantity ?? 1) > 1 ? i.quantity : null,
-    }));
-  if (rows.length) {
-    const { error } = await supabase.from("gifts").insert(rows);
+/**
+ * "Add to my Santa Helper" from a /w/ link: the list shows on one of your people from now on and
+ * stays up to date. recipient_id "new" makes a person with the list's name first.
+ */
+export async function followList(form: FormData) {
+  const { supabase, userId } = await db();
+  const token = String(form.get("token") ?? "");
+  let recipientId = text(form, "recipient_id");
+  if (!token || !recipientId) return;
+  if (recipientId === "new") {
+    const name = text(form, "name", 80) ?? "Friend";
+    const { count } = await supabase.from("recipients").select("id", { count: "exact", head: true });
+    const { data, error } = await supabase
+      .from("recipients")
+      .insert({ owner_id: userId, name, color: COLORS[(count ?? 0) % COLORS.length] })
+      .select("id")
+      .single();
     if (error) throw new Error(error.message);
+    recipientId = data.id as string;
   }
+  const { error } = await supabase.rpc("follow_list", { p_token: token, p_recipient: recipientId });
+  if (error) redirect(`/w/${token}?error=${encodeURIComponent(error.message)}`);
   revalidatePath("/", "layout");
-  redirect(`/people/${recipient_id}`);
+  redirect(`/people/${recipientId}?added=1`);
+}
+
+/** A link to pass on the lists that show on one of your people */
+export async function forwardLinkFor(recipientId: string) {
+  const { supabase, userId } = await db();
+  let { data } = await supabase.from("list_forwards").select("token").eq("recipient_id", recipientId).eq("created_by", userId).maybeSingle();
+  if (!data) {
+    const made = await supabase.from("list_forwards").insert({ recipient_id: recipientId }).select("token").single();
+    if (made.error) throw new Error(made.error.message);
+    data = made.data;
+  }
+  return `${await siteOrigin()}/w/${data.token}`;
+}
+
+/** Take a list off one of your people (the key from published_lists_for, e.g. "u:<id>") */
+export async function unfollowList(form: FormData) {
+  const { supabase } = await db();
+  const recipient_id = String(form.get("recipient_id"));
+  const [kind, id] = String(form.get("key") ?? "").split(":");
+  const col = kind === "u" ? "owner_id" : kind === "s" ? "source_id" : null;
+  if (col && id) await supabase.from("list_follows").delete().eq("recipient_id", recipient_id).eq(col, id);
+  revalidatePath(`/people/${recipient_id}`);
+}
+
+/** Stop your list showing in someone's Santa Helper */
+export async function removeFollower(form: FormData) {
+  const { supabase } = await db();
+  await supabase.from("list_follows").delete().eq("id", String(form.get("id")));
+  revalidatePath("/me");
 }
 
 /** Publish your list to everyone who has your number in their people (or stop) */

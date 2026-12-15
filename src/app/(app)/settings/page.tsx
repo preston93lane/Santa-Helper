@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/bits";
 import { deleteOccasion, saveOccasionBudget, saveSettings, signOut } from "@/app/actions";
 import { loadAppData, pickOccasion } from "@/lib/data";
 import { formatDate } from "@/lib/occasions";
+import { ShareMyList } from "../me/ShareMyList";
 
 export default async function Settings({ searchParams }: PageProps<"/settings">) {
   const data = await loadAppData();
@@ -31,6 +32,12 @@ export default async function Settings({ searchParams }: PageProps<"/settings">)
         </label>
         <Submit className="btn btn-primary mt-2">Save</Submit>
       </form>
+
+      <section className="card mx-4 mt-3 flex flex-col gap-2 p-5">
+        <h2 className="font-semibold">Invite someone</h2>
+        <p className="text-sm text-body">Send a link to make a free account. When they sign up, your wish list goes into their app in one tap.</p>
+        <ShareMyList items={[]} invite />
+      </section>
 
       {data.profile.budget_enabled && (
         <section className="card mx-4 mt-3 flex flex-col gap-3 p-5">
