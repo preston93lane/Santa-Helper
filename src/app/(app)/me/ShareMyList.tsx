@@ -3,20 +3,17 @@
 import { useState, useTransition } from "react";
 import { myListLink } from "@/app/mylist-actions";
 import { ShareIcon } from "@/components/icons";
-import { formatInvite, formatMyList, type MyWish } from "@/lib/mylist";
+import { formatMyList, type MyWish } from "@/lib/mylist";
 
-/**
- * Sends your list as a ready-made message: every item, then a link that stays up to date.
- * As an invite, it asks them to get Santa Helper, where your list will be waiting.
- */
-export function ShareMyList({ items, invite = false }: { items: MyWish[]; invite?: boolean }) {
+/** Sends your list as a ready-made message: every item, then a link that stays up to date */
+export function ShareMyList({ items }: { items: MyWish[] }) {
   const [pending, start] = useTransition();
   const [fallback, setFallback] = useState<string | null>(null);
 
   function go() {
     start(async () => {
       const link = await myListLink();
-      const text = invite ? formatInvite(link) : formatMyList(items, link);
+      const text = formatMyList(items, link);
       if (navigator.share) {
         try {
           await navigator.share({ text });
@@ -34,9 +31,9 @@ export function ShareMyList({ items, invite = false }: { items: MyWish[]; invite
 
   return (
     <div>
-      <button type="button" onClick={go} disabled={pending || (!invite && !items.length)} className={`btn w-full ${invite ? "btn-outline" : "btn-primary"}`}>
+      <button type="button" onClick={go} disabled={pending || !items.length} className="btn btn-primary w-full">
         <ShareIcon size={18} />
-        {pending ? "Getting it ready…" : invite ? "Invite someone to Santa Helper" : "Send my list"}
+        {pending ? "Getting it ready…" : "Send my list"}
       </button>
       {fallback && (
         <div role="status" className="mt-2 rounded-2xl bg-sage p-3 text-sm">

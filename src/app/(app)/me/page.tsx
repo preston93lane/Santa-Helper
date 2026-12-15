@@ -6,6 +6,7 @@ import { money } from "@/lib/money";
 import { siteOf, type MyWish } from "@/lib/mylist";
 import { createClient, currentUserId } from "@/lib/supabase/server";
 import { ShareMyList } from "./ShareMyList";
+import { InviteToApp } from "@/components/InviteToApp";
 
 export default async function MyListPage({ searchParams }: PageProps<"/me">) {
   const { edit } = await searchParams;
@@ -45,8 +46,8 @@ export default async function MyListPage({ searchParams }: PageProps<"/me">) {
         <p className="-mt-1 text-xs text-body">
           Sends every item with its link and price, plus a page that stays up to date as you add things. Anyone can open it, no app needed. People on Santa Helper can keep it in their app.
         </p>
-        <ShareMyList items={items} invite />
-        <p className="-mt-1 text-xs text-body">A link to make a free account. When they sign up, your wish list goes into their app in one tap.</p>
+        <InviteToApp className="btn btn-outline w-full" />
+        <p className="-mt-1 text-xs text-body">Opens Messages with an invite to make a free account. When they sign up, your wish list goes into their app in one tap.</p>
       </section>
 
       {keeping.length > 0 && (
