@@ -23,26 +23,17 @@ export type AppData = {
   done: Record<string, { by: string | null; at: string }>; // `${recipientId}|${occasionKey}` -> done shopping
 };
 
-/** Everything the signed-in pages show, in one parallel burst. Cached per request. */
+/** Everything the signed-in pages show, in one round trip. Cached per request. */
 export const loadAppData = cache(async function loadAppData(): Promise<AppData> {
   const supabase = await createClient();
   const userId = await currentUserId(supabase);
   if (!userId) throw new Error("Not signed in");
 
-  // Row security returns your own profile plus the people you co-plan with, so one query
-  // covers both your settings and their names (this used to be a second, sequential trip).
-  const [profiles, recipients, members, gifts, games, custom, ob, rb, op, sd] = await Promise.all([
-    supabase.from("profiles").select("id, display_name, budget_enabled, pinned_occasion"),
-    supabase.from("recipients").select("*").order("created_at"),
-    supabase.from("recipient_members").select("recipient_id, user_id, role"),
-    supabase.from("gifts").select("*").order("created_at"),
-    supabase.from("games").select("*").order("event_date", { nullsFirst: false }),
-    supabase.from("occasions").select("id, name, occasion_date, repeats_yearly"),
-    supabase.from("occasion_budgets").select("occasion_key, total"),
-    supabase.from("recipient_budgets").select("recipient_id, occasion_key, max_amount"),
-    supabase.from("occasion_people").select("recipient_id, occasion_label, included"),
-    supabase.from("shopping_done").select("recipient_id, occasion_key, done_by, done_at"),
-  ]);
+  const raw = await fetchRows(supabase);
+  const [profiles, recipients, members, gifts, games, custom, ob, rb, op, sd] = [
+    raw.profiles, raw.recipients, raw.members, raw.gifts, raw.games, raw.custom,
+    raw.occasion_budgets, raw.recipient_budgets, raw.occasion_people, raw.shopping_done,
+  ].map((rows) => ({ data: rows }));
 
   const memberRows = (members.data ?? []) as Member[];
   const profileRows = (profiles.data ?? []) as Profile[];
@@ -83,6 +74,44 @@ export const loadAppData = cache(async function loadAppData(): Promise<AppData> 
     done: Object.fromEntries((sd.data ?? []).map((r) => [`${r.recipient_id}|${r.occasion_key}`, { by: r.done_by, at: r.done_at }])),
   };
 });
+
+type Rows = Record<
+  | "profiles" | "recipients" | "members" | "gifts" | "games" | "custom"
+  | "occasion_budgets" | "recipient_budgets" | "occasion_people" | "shopping_done",
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  any[] | null
+>;
+
+/**
+ * One database call (the app_data function) instead of ten. Each request to the database API
+ * costs ~0.1 to 0.5 s of overhead no matter how small the table, so ten of them at once were
+ * the slowest part of opening the app. Row security still applies: the function runs as you.
+ * Falls back to the ten queries until the function's migration has run.
+ */
+async function fetchRows(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Rows> {
+  const one = await supabase.rpc("app_data");
+  if (!one.error && one.data) return one.data as Rows;
+
+  // Row security returns your own profile plus the people you co-plan with, so one query
+  // covers both your settings and their names.
+  const [profiles, recipients, members, gifts, games, custom, ob, rb, op, sd] = await Promise.all([
+    supabase.from("profiles").select("id, display_name, budget_enabled, pinned_occasion"),
+    supabase.from("recipients").select("*").order("created_at"),
+    supabase.from("recipient_members").select("recipient_id, user_id, role"),
+    supabase.from("gifts").select("*").order("created_at"),
+    supabase.from("games").select("*").order("event_date", { nullsFirst: false }),
+    supabase.from("occasions").select("id, name, occasion_date, repeats_yearly"),
+    supabase.from("occasion_budgets").select("occasion_key, total"),
+    supabase.from("recipient_budgets").select("recipient_id, occasion_key, max_amount"),
+    supabase.from("occasion_people").select("recipient_id, occasion_label, included"),
+    supabase.from("shopping_done").select("recipient_id, occasion_key, done_by, done_at"),
+  ]);
+  return {
+    profiles: profiles.data, recipients: recipients.data, members: members.data, gifts: gifts.data,
+    games: games.data, custom: custom.data, occasion_budgets: ob.data, recipient_budgets: rb.data,
+    occasion_people: op.data, shopping_done: sd.data,
+  };
+}
 
 /** Did you (or a co-planner) say you're done shopping for this person for this occasion? */
 export function isDone(data: AppData, recipientId: string, occ: Occasion) {
