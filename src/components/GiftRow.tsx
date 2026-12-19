@@ -57,13 +57,17 @@ export function GiftRow({
 
   return (
     <li className={`flex items-center gap-3 px-4 py-3 ${many?.full ? "opacity-70" : ""}`}>
-      <div className="min-w-0 flex-1">
+      {/* Tapping anywhere on the gift's words opens it (the link stretches over this whole block), not just the title */}
+      <div className="relative flex min-w-0 flex-1 flex-col justify-center self-stretch">
         <div className="flex items-center gap-2">
-          <Link href={`/gifts/${gift.id}?back=${encodeURIComponent(back)}`} className="truncate text-[15px] font-semibold hover:underline">
+          <Link
+            href={`/gifts/${gift.id}?back=${encodeURIComponent(back)}`}
+            className="truncate text-[15px] font-semibold after:absolute after:-inset-y-3 after:inset-x-0 after:content-[''] hover:underline"
+          >
             {gift.title}
           </Link>
           {gift.url && (
-            <a href={gift.url} target="_blank" rel="noopener noreferrer" aria-label={`Open link for ${gift.title}`} className="shrink-0 text-body hover:text-ink">
+            <a href={gift.url} target="_blank" rel="noopener noreferrer" aria-label={`Open link for ${gift.title}`} className="relative z-[1] shrink-0 p-1 text-body hover:text-ink">
               <LinkIcon size={16} />
             </a>
           )}
