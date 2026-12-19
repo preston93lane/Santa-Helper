@@ -1,7 +1,7 @@
 import { Submit } from "@/components/Submit";
 import Link from "next/link";
 import { setGiftStatus } from "@/app/actions";
-import { buyerOf, buyersText, manySummary } from "@/lib/buyers";
+import { boughtByOther, buyerOf, buyersText, manySummary } from "@/lib/buyers";
 import { money } from "@/lib/money";
 import { STATUS_LABEL, nextStep, prevStep } from "@/lib/status";
 import type { Gift } from "@/lib/types";
@@ -48,6 +48,8 @@ export function GiftRow({
 }) {
   const many = gift.want_many && gift.status === "idea" ? (ctx ? manySummary(gift, ctx.gifts, ctx.names, ctx.userId) : null) : null;
   const buyer = gift.status !== "idea" && ctx ? buyerOf(gift, ctx.names, ctx.userId) : null;
+  // someone else bought it: just say so, their arrived / wrapped steps are theirs to track
+  const theirs = ctx ? boughtByOther(gift, ctx.userId) : false;
   const showBuyer = buyer && (ctx?.shared || buyer !== "you");
   const qty = (gift.quantity ?? 1) > 1 ? `${gift.quantity} of them` : null;
   const meta = [forWhom && `For ${forWhom}`, qty, money(gift.price)].filter(Boolean).join(" · ");
@@ -85,8 +87,12 @@ export function GiftRow({
               {many?.full ? `All ${many.wanted} bought` : `More than one · ${wanted}`}
             </span>
           )}
-          {showStatus && <StatusPill status={gift.status} />}
-          {showBuyer && <span className="font-semibold text-ink">Bought by {buyer}</span>}
+          {showStatus && !theirs && <StatusPill status={gift.status} />}
+          {theirs ? (
+            <span className="rounded-full bg-sage px-2 py-0.5 font-semibold text-ink">Bought by {buyer}</span>
+          ) : (
+            showBuyer && <span className="font-semibold text-ink">Bought by {buyer}</span>
+          )}
         </div>
         {many && many.bought > 0 && (
           <p className="mt-1 text-xs text-body">
@@ -121,7 +127,7 @@ export function GiftRow({
             </form>
           )
         ) : (
-          <StepButtons gift={gift} back={back} occasionKey={occasionKey} />
+          !theirs && <StepButtons gift={gift} back={back} occasionKey={occasionKey} />
         )}
       </div>
       <RemoveGift id={gift.id} title={gift.title} back={back} />

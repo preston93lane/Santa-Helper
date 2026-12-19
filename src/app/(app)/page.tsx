@@ -6,6 +6,7 @@ import { togglePinnedOccasion } from "@/app/actions";
 import { OccasionPicker } from "@/components/OccasionPicker";
 import { TextButton } from "@/components/TextButton";
 import { coPlanners, hasGuestList, isDone, loadAppData, peopleOn, pickOccasion, shoppingGifts, spentBy } from "@/lib/data";
+import { boughtByOther } from "@/lib/buyers";
 import { money } from "@/lib/money";
 import { daysLabel, formatDate } from "@/lib/occasions";
 
@@ -22,7 +23,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/">) {
   const budgetOn = data.profile.budget_enabled;
   const total = data.occasionBudgets[occ.key];
   const spent = spentBy(inOcc, data.userId);
-  const count = (s: string) => inOcc.filter((g) => g.status === s && (!g.recipient_id || onList.has(g.recipient_id) || g.occasion_date)).length;
+  const count = (s: string) => inOcc.filter((g) => g.status === s && !boughtByOther(g, data.userId) && (!g.recipient_id || onList.has(g.recipient_id) || g.occasion_date)).length;
   const weekAgo = data.loadedAt - 7 * 86_400_000;
   const q = `?o=${encodeURIComponent(occ.key)}`;
   const giftsFor = (id: string) => inOcc.filter((g) => g.recipient_id === id);

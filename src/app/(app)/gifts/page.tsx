@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Fold } from "@/components/bits";
 import { GiftRow } from "@/components/GiftRow";
+import { boughtByOther } from "@/lib/buyers";
 import { isDone, isOn, loadAppData, pickOccasion } from "@/lib/data";
 import { money } from "@/lib/money";
 import { giftInOccasion } from "@/lib/occasions";
@@ -20,7 +21,7 @@ export default async function GiftsPage({ searchParams }: PageProps<"/gifts">) {
   const sp = await searchParams;
   const occ = pickOccasion(data, sp.o);
   const filter = STATUS_ORDER.includes(sp.s as GiftStatus) ? (sp.s as GiftStatus) : null;
-  const gifts = data.gifts.filter(
+  const inView = data.gifts.filter(
     (g) =>
       (giftInOccasion(g, occ) &&
         (!g.recipient_id || g.occasion_date || isOn(data, g.recipient_id, occ)) &&
@@ -28,6 +29,9 @@ export default async function GiftsPage({ searchParams }: PageProps<"/gifts">) {
         !(g.status === "idea" && g.recipient_id && isDone(data, g.recipient_id, occ))) ||
       (g.game_id && g.status !== "given"),
   );
+  // gifts someone you plan with bought: listed once as "Bought by others", not in your steps
+  const gifts = inView.filter((g) => !boughtByOther(g, data.userId));
+  const others = inView.filter((g) => boughtByOther(g, data.userId) && g.status !== "given");
   const who = (g: Gift) => (g.recipient_id ? data.recipients.find((r) => r.id === g.recipient_id)?.name : data.games.find((x) => x.id === g.game_id)?.name);
   const spend = gifts.filter((g) => g.status !== "idea").reduce((s, g) => s + (g.price ?? 0), 0);
   // "Ordered, on the way" is no longer a step you pick; only show it while older gifts still sit there
@@ -73,6 +77,15 @@ export default async function GiftsPage({ searchParams }: PageProps<"/gifts">) {
             )}
           </Fold>
         ))}
+        {!filter && others.length > 0 && (
+          <Fold title="Bought by others" count={others.length} dot="#6b7a72" open={false}>
+            <ul className="divide-y divide-line">
+              {others.map((g) => (
+                <GiftRow key={g.id} gift={g} forWhom={who(g)} occasionKey={occ.key} back={q()} showStatus={false} recipientName={who(g)} ctx={ctx(g)} />
+              ))}
+            </ul>
+          </Fold>
+        )}
         {!filter && given > 0 && (
           <Link href={q("given")} className="px-1 text-sm font-semibold text-accent underline">
             {given} already given
