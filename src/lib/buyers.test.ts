@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buyerOf, buyersText, clampQty, manySummary } from "./buyers.ts";
+import { boughtByOther, buyerOf, buyersText, clampQty, manySummary } from "./buyers.ts";
 import type { Gift } from "./types.ts";
 
 const base: Gift = {
@@ -72,4 +72,12 @@ test("one tap moves a gift to its next step, and back one", async () => {
   assert.equal(prevStep("needs_wrapping"), "needs_delivery");
   assert.equal(prevStep("under_tree"), "needs_wrapping");
   assert.equal(prevStep("given"), "under_tree");
+});
+
+test("boughtByOther is only for gifts someone else bought", () => {
+  assert.equal(boughtByOther({ ...base, status: "idea", purchased_by: "mom" }, "me"), false);
+  assert.equal(boughtByOther({ ...base, status: "needs_wrapping", purchased_by: "me" }, "me"), false);
+  assert.equal(boughtByOther({ ...base, status: "needs_wrapping", purchased_by: "mom" }, "me"), true);
+  assert.equal(boughtByOther({ ...base, status: "under_tree", purchased_by: null, created_by: "mom" }, "me"), true);
+  assert.equal(boughtByOther({ ...base, status: "under_tree", purchased_by: null, created_by: null, added_by_recipient: true }, "me"), false);
 });

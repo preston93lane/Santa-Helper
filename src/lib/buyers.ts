@@ -7,6 +7,16 @@ export function buyerOf(g: Pick<Gift, "purchased_by" | "created_by" | "added_by_
   return id === me ? "you" : (names[id] ?? "Someone");
 }
 
+/**
+ * A gift someone else bought: you only need to know it's taken, not whether it arrived or got wrapped,
+ * so it has no status steps for you and stays out of your to-arrive / to-wrap / under-the-tree counts.
+ */
+export function boughtByOther(g: Pick<Gift, "status" | "purchased_by" | "created_by" | "added_by_recipient">, me: string) {
+  if (g.status === "idea") return false;
+  const id = g.purchased_by ?? (g.added_by_recipient ? null : g.created_by);
+  return Boolean(id) && id !== me;
+}
+
 export type ManySummary = {
   bought: number; // how many bought so far, all buyers together
   wanted: number | null; // null = any number

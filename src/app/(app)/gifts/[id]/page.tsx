@@ -2,7 +2,7 @@ import { Submit } from "@/components/Submit";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/bits";
 import { ManyFields } from "@/components/AddGiftForm";
-import { buyerOf } from "@/lib/buyers";
+import { boughtByOther, buyerOf } from "@/lib/buyers";
 import { deleteGift, updateGift } from "@/app/actions";
 import { loadAppData } from "@/lib/data";
 import { formatDate, occasionKey } from "@/lib/occasions";
@@ -19,6 +19,8 @@ export default async function EditGift({ params, searchParams }: PageProps<"/gif
   const options = data.occasions.filter((o) => (gift.recipient_id ? o.kind !== "game" : true));
   const hasCurrent = !current || options.some((o) => o.key === current);
   const buyer = gift.status !== "idea" ? buyerOf(gift, data.names, data.userId) : null;
+  // someone else bought it: its arrived / wrapped steps are theirs, so there's no status to pick here
+  const theirs = boughtByOther(gift, data.userId);
   const parent = gift.parent_id ? data.gifts.find((g) => g.id === gift.parent_id) : null;
 
   return (
@@ -37,11 +39,14 @@ export default async function EditGift({ params, searchParams }: PageProps<"/gif
         <input id="title" name="title" className="field" defaultValue={gift.title} required maxLength={200} />
         <label className="label" htmlFor="url">Link</label>
         <input id="url" name="url" className="field" defaultValue={gift.url ?? ""} inputMode="url" placeholder="https://" />
-        <div className="grid grid-cols-2 gap-3">
+        <div className={theirs ? "flex flex-col gap-2" : "grid grid-cols-2 gap-3"}>
           <div className="flex flex-col gap-2">
             <label className="label" htmlFor="price">Price</label>
             <input id="price" name="price" className="field" defaultValue={gift.price ?? ""} inputMode="decimal" placeholder="$" />
           </div>
+          {theirs ? (
+            <input type="hidden" name="status" value={gift.status} />
+          ) : (
           <div className="flex flex-col gap-2">
             <label className="label" htmlFor="status">Status</label>
             <select id="status" name="status" className="field" defaultValue={gift.status}>
@@ -52,6 +57,7 @@ export default async function EditGift({ params, searchParams }: PageProps<"/gif
               ))}
             </select>
           </div>
+          )}
         </div>
         {gift.recipient_id && (
           <>
